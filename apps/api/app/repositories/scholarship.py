@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.scholarship import Scholarship
 from app.repositories.base import BaseRepository
+from app.services.scholarship_recommendation.eligibility import canonical_degree_level
 from app.services.scholarship_verification import reference_today
 
 
@@ -32,9 +33,9 @@ class ScholarshipRepository(BaseRepository[Scholarship]):
             )
             stmt = stmt.where(
                 or_(
+                    Scholarship.deadline_status == "unannounced",
                     Scholarship.deadline.is_(None),
                     Scholarship.deadline >= today,
-                    Scholarship.deadline_status.in_(["unannounced", "expected"]),
                 )
             )
         if country:
@@ -103,9 +104,9 @@ class ScholarshipRepository(BaseRepository[Scholarship]):
         )
         stmt = stmt.where(
             or_(
+                Scholarship.deadline_status == "unannounced",
                 Scholarship.deadline.is_(None),
                 Scholarship.deadline >= today,
-                Scholarship.deadline_status.in_(["unannounced", "expected"]),
             )
         )
 
@@ -116,10 +117,11 @@ class ScholarshipRepository(BaseRepository[Scholarship]):
                     Scholarship.country.is_(None),
                 )
             )
-        if degree_level:
+        canonical_degree = canonical_degree_level(degree_level)
+        if canonical_degree:
             stmt = stmt.where(
                 or_(
-                    Scholarship.degree_level.ilike(f"%{degree_level}%"),
+                    Scholarship.degree_level.ilike(f"%{canonical_degree}%"),
                     Scholarship.degree_level.is_(None),
                 )
             )

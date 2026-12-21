@@ -7,6 +7,10 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from app.models.scholarship import Scholarship
+from app.services.scholarship_recommendation.eligibility import (
+    canonical_degree_level,
+    nationality_is_eligible,
+)
 
 WEIGHTS = {
     "academic": 0.30,
@@ -15,12 +19,6 @@ WEIGHTS = {
     "country": 0.15,
     "research": 0.10,
     "work_experience": 0.10,
-}
-
-DEGREE_ALIASES = {
-    "bachelors": {"bachelor", "bachelors", "undergraduate", "bs", "ba", "bsc"},
-    "masters": {"master", "masters", "msc", "ma", "ms", "mba", "graduate", "postgraduate"},
-    "phd": {"phd", "doctorate", "doctoral", "doctor"},
 }
 
 
@@ -55,16 +53,6 @@ def _to_float(value: Decimal | float | int | None, default: float = 0.0) -> floa
     return float(value)
 
 
-def _normalize_degree(level: str | None) -> str | None:
-    if not level:
-        return None
-    token = level.lower().strip()
-    for canonical, aliases in DEGREE_ALIASES.items():
-        if token == canonical or token in aliases:
-            return canonical
-    return token
-
-
 def score_academic_match(profile: ScholarshipStudentProfile, scholarship: Scholarship) -> float:
     student = _to_float(profile.cgpa)
     if scholarship.minimum_gpa is None:
@@ -88,8 +76,8 @@ def score_language_match(profile: ScholarshipStudentProfile, scholarship: Schola
 
 
 def score_degree_match(profile: ScholarshipStudentProfile, scholarship: Scholarship) -> float:
-    student_degree = _normalize_degree(profile.degree_level)
-    scholarship_degree = _normalize_degree(scholarship.degree_level)
+    student_degree = canonical_degree_level(profile.degree_level)
+    scholarship_degree = canonical_degree_level(scholarship.degree_level)
     if scholarship_degree is None:
         return 0.75
     if student_degree is None:
@@ -133,14 +121,11 @@ def score_work_experience_match(profile: ScholarshipStudentProfile, scholarship:
 
 
 def score_nationality_eligibility(profile: ScholarshipStudentProfile, scholarship: Scholarship) -> float:
-    """Gate factor — returns 0 if nationality explicitly excluded."""
-    if not scholarship.eligible_nationalities or not profile.nationality:
-        return 1.0
-    nat = profile.nationality.lower().strip()
-    eligible = [n.lower().strip() for n in scholarship.eligible_nationalities]
-    if any(nat in e or e in nat for e in eligible):
-        return 1.0
-    return 0.0
+    """Gate factor — returns 0 when structured nationality rules exclude the student."""
+    eligible = nationality_is_eligible(profile.nationality, scholarship.eligible_nationalities)
+    if eligible is False:
+        return 0.0
+    return 1.0
 
 
 def score_major_relevance(profile: ScholarshipStudentProfile, scholarship: Scholarship) -> float:
