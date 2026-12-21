@@ -16,8 +16,8 @@ import { SITE_CONFIG } from "@/lib/site-config";
 
 const schema = z.object({
   email: z.string().email("Enter a valid email"),
-  consent: z.literal(true, {
-    errorMap: () => ({ message: "You must agree before joining the waitlist" }),
+  consent: z.boolean().refine((value) => value === true, {
+    message: "You must agree before joining the waitlist",
   }),
 });
 
