@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 
 from app.schemas.sop_studio import SOPGrammarIssue
+from app.services.ai.errors import AIServiceError
+from app.services.ai.safety import is_degraded_ai_response
 from app.services.knowledge.llm.providers import get_llm_provider
 
 
@@ -33,11 +35,19 @@ class SOPGrammarEngine:
 
         if len(issues) == 0:
             llm = get_llm_provider()
-            polished = await llm.generate(
-                system="Fix grammar and punctuation only. Output corrected text only.",
-                user=f"Text:\n{content}",
-                temperature=0.1,
-            )
+            if not llm.is_available:
+                return corrected, issues
+            try:
+                polished = await llm.generate(
+                    system="Fix grammar and punctuation only. Output corrected text only.",
+                    user=f"Text:\n{content}",
+                    temperature=0.1,
+                    raise_on_failure=True,
+                )
+            except AIServiceError:
+                return corrected, issues
+            if is_degraded_ai_response(polished):
+                return corrected, issues
             if polished.strip() != content.strip():
                 issues.append(SOPGrammarIssue(
                     issue="LLM grammar polish",

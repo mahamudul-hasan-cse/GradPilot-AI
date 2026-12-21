@@ -17,9 +17,11 @@ from app.models.recommendation import RecommendationHistory
 from app.models.scholarship_recommendation import ScholarshipRecommendationHistory
 from app.models.scholarship import Scholarship
 from app.models.sop_studio import (
+    AIUsageEvent,
     SOPCollaborationSession,
     SOPComment,
     SOPDocument,
+    SOPFeedback,
     SOPHistory,
     SOPVersion,
 )
@@ -62,4 +64,6 @@ __all__ = [
     "SOPComment",
     "SOPHistory",
     "SOPCollaborationSession",
+    "SOPFeedback",
+    "AIUsageEvent",
 ]

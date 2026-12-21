@@ -143,6 +143,12 @@ class Settings(BaseSettings):
     openrouter_model: str = Field(default="openai/gpt-4o-mini", alias="OPENROUTER_MODEL")
     knowledge_memory_ttl_seconds: int = Field(default=86400, alias="KNOWLEDGE_MEMORY_TTL_SECONDS")
 
+    # Successful SOP reviews per user in a rolling 24 hours. Attempts, including failures, are capped at 3x.
+    # Free launch tier: rolling windows, no billing yet. Raise limits via env if needed.
+    sop_feedback_daily_limit: int = Field(default=3, ge=1, alias="SOP_FEEDBACK_DAILY_LIMIT")
+    sop_feedback_monthly_limit: int = Field(default=15, ge=1, alias="SOP_FEEDBACK_MONTHLY_LIMIT")
+    sop_feedback_timeout_seconds: float = Field(default=60.0, gt=0, alias="SOP_FEEDBACK_TIMEOUT_SECONDS")
+
     document_upload_dir: str = Field(default="uploads", validation_alias=AliasChoices("UPLOAD_DIR", "DOCUMENT_UPLOAD_DIR"))
     document_ocr_provider: str = Field(default="fallback", alias="DOCUMENT_OCR_PROVIDER")
     # "blob" is reserved for Azure Blob storage (not implemented yet; falls back to local).

@@ -10,6 +10,12 @@ from typing import Any
 import httpx
 
 from app.core.config import present_secret, settings
+from app.services.ai.errors import (
+    AINotConfiguredError,
+    AIServiceError,
+    AITimeoutError,
+    service_error_for_status,
+)
 from app.services.ai.gemini_service import fallback_response
 
 logger = logging.getLogger(__name__)
@@ -41,12 +47,19 @@ class OpenRouterService:
         *,
         system: str | None = None,
         temperature: float = 0.2,
+        json_output: bool = False,
+        max_output_tokens: int | None = None,
+        raise_on_failure: bool = False,
     ) -> str:
+        """Generate text. With ``raise_on_failure``, raise AIServiceError instead of fallback text."""
         return await self._complete(
             [{"role": "user", "content": prompt}],
             system=system,
             temperature=temperature,
             fallback_prompt=prompt,
+            json_output=json_output,
+            max_output_tokens=max_output_tokens,
+            raise_on_failure=raise_on_failure,
         )
 
     async def chat(
@@ -99,8 +112,13 @@ class OpenRouterService:
         system: str | None,
         temperature: float,
         fallback_prompt: str,
+        json_output: bool = False,
+        max_output_tokens: int | None = None,
+        raise_on_failure: bool = False,
     ) -> str:
         if not self.api_key:
+            if raise_on_failure:
+                raise AINotConfiguredError("OPENROUTER_API_KEY is not set")
             return fallback_response(fallback_prompt)
 
         headers = {
@@ -114,8 +132,13 @@ class OpenRouterService:
             "messages": ([{"role": "system", "content": system}] if system else []) + messages,
             "temperature": temperature,
         }
+        if json_output:
+            payload["response_format"] = {"type": "json_object"}
+        if max_output_tokens:
+            payload["max_tokens"] = max_output_tokens
 
         last_status: int | None = None
+        failure = AIServiceError("no response")
         async with httpx.AsyncClient(timeout=60.0) as client:
             for attempt in range(1, _MAX_ATTEMPTS + 1):
                 try:
@@ -131,19 +154,28 @@ class OpenRouterService:
                     if last_status in _RETRYABLE_STATUS and attempt < _MAX_ATTEMPTS:
                         await asyncio.sleep(_BACKOFF_BASE_SECONDS * attempt)
                         continue
-                    logger.warning("OpenRouter request failed (status %s); using fallback.", last_status)
+                    logger.warning("OpenRouter request failed (status %s).", last_status)
+                    failure = service_error_for_status(last_status)
                     break
                 except httpx.TransportError as exc:
                     if attempt < _MAX_ATTEMPTS:
                         logger.warning("OpenRouter transport error (%s); retrying.", type(exc).__name__)
                         await asyncio.sleep(_BACKOFF_BASE_SECONDS * attempt)
                         continue
-                    logger.warning("OpenRouter transport error (%s); using fallback.", type(exc).__name__)
+                    logger.warning("OpenRouter transport error (%s).", type(exc).__name__)
+                    failure = (
+                        AITimeoutError("provider timed out")
+                        if isinstance(exc, httpx.TimeoutException)
+                        else AIServiceError(type(exc).__name__)
+                    )
                     break
                 except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
-                    logger.warning("OpenRouter request error (%s); using fallback.", type(exc).__name__)
+                    logger.warning("OpenRouter request error (%s).", type(exc).__name__)
+                    failure = AIServiceError(type(exc).__name__)
                     break
 
+        if raise_on_failure:
+            raise failure
         return fallback_response(fallback_prompt)
 
 

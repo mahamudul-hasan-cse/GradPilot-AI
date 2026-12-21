@@ -97,6 +97,14 @@ class TestExportEngine:
         assert filename.endswith(".pdf")
         assert data[:4] == b"%PDF"
 
+    def test_export_pdf_unicode_quotes(self):
+        engine = SOPExportEngine()
+        data, _, _ = engine.export_pdf(
+            title="My SOP",
+            content_plain="Curly “quotes” should not crash export.\n\n" + SAMPLE_SOP,
+        )
+        assert data[:4] == b"%PDF"
+
     def test_base64_encoding(self):
         engine = SOPExportEngine()
         encoded = engine.to_base64(b"test")
