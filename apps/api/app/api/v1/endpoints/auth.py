@@ -45,3 +45,14 @@ async def get_me(
 async def logout() -> MessageResponse:
     # Stateless JWT — client discards tokens; endpoint provided for API symmetry.
     return MessageResponse(message="Successfully logged out")
+
+
+@router.delete("/account", response_model=MessageResponse)
+async def delete_account(
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> MessageResponse:
+    """Permanently delete the authenticated user and private uploaded files."""
+    service = AuthService(db)
+    await service.delete_account(current_user)
+    return MessageResponse(message="Account deleted")

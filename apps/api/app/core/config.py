@@ -145,8 +145,13 @@ class Settings(BaseSettings):
 
     document_upload_dir: str = Field(default="uploads", validation_alias=AliasChoices("UPLOAD_DIR", "DOCUMENT_UPLOAD_DIR"))
     document_ocr_provider: str = Field(default="fallback", alias="DOCUMENT_OCR_PROVIDER")
-    # "blob" is reserved for Azure Blob storage (not implemented yet; falls back to local).
+    document_max_upload_bytes: int = Field(default=10 * 1024 * 1024, alias="DOCUMENT_MAX_UPLOAD_BYTES")
     upload_backend: Literal["local", "blob"] = Field(default="local", alias="UPLOAD_BACKEND")
+    azure_storage_connection_string: str | None = Field(default=None, alias="AZURE_STORAGE_CONNECTION_STRING")
+    azure_storage_upload_container: str = Field(
+        default="gradpilot-uploads",
+        alias="AZURE_STORAGE_UPLOAD_CONTAINER",
+    )
 
     @field_validator("cors_origins", mode="before")
     @classmethod
