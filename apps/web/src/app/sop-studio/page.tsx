@@ -83,11 +83,13 @@ export default function SopStudioPage() {
 
   useEffect(() => {
     if (!token || !selectedId) return;
+    const authToken = token;
+    const docId = selectedId;
     let cancelled = false;
 
     async function loadSelectedContent() {
       try {
-        const doc = await api.sopStudio.getDocument(token, selectedId);
+        const doc = await api.sopStudio.getDocument(authToken, docId);
         if (cancelled) return;
         setDocuments((prev) => prev.map((d) => (d.id === doc.id ? doc : d)));
         setEditorText(doc.current_content_plain ?? "");
