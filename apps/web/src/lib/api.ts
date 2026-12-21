@@ -308,6 +308,50 @@ export const api = {
       return request<PaginatedResponse<Scholarship>>(`/scholarships${query ? `?${query}` : ""}`);
     },
     get: (id: string) => request<Scholarship>(`/scholarships/${id}`),
+    savedDeadlines: (token: string) =>
+      request<
+        Array<{ id: string; scholarship_id: string; title: string; due_date: string; is_completed: boolean }>
+      >("/scholarships/saved-deadlines/mine", { token }),
+    saveDeadline: (token: string, scholarshipId: string) =>
+      request<{ id: string; scholarship_id: string; title: string; due_date: string; is_completed: boolean }>(
+        `/scholarships/${scholarshipId}/save-deadline`,
+        { method: "POST", token },
+      ),
+    removeSavedDeadline: (token: string, scholarshipId: string) =>
+      request<{ message: string }>(`/scholarships/${scholarshipId}/save-deadline`, {
+        method: "DELETE",
+        token,
+      }),
+  },
+
+  notifications: {
+    getDeadlineEmailPreferences: (token: string) =>
+      request<{ deadline_email_reminders_enabled: boolean }>("/notifications/deadline-email-preferences", {
+        token,
+      }),
+    updateDeadlineEmailPreferences: (token: string, enabled: boolean) =>
+      request<{ deadline_email_reminders_enabled: boolean }>("/notifications/deadline-email-preferences", {
+        method: "PATCH",
+        body: { deadline_email_reminders_enabled: enabled },
+        token,
+      }),
+    previewDeadlineReminders: (token: string) =>
+      request<
+        Array<{
+          source: string;
+          id: string;
+          title: string;
+          due_date: string;
+          days_before: number;
+          application_id?: string | null;
+        }>
+      >("/notifications/deadline-reminders/preview", { token }),
+    unsubscribe: (token: string) => {
+      const params = new URLSearchParams({ token });
+      return request<{ success: boolean; message: string }>(`/notifications/unsubscribe?${params}`, {
+        method: "POST",
+      });
+    },
   },
 
   recommendations: {

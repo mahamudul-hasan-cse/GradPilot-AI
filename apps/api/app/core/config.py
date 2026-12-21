@@ -151,7 +151,12 @@ class Settings(BaseSettings):
     app_public_url: str | None = Field(
         default=None,
         alias="APP_PUBLIC_URL",
-        description="Public API or app base URL for links in emails (unsubscribe).",
+        description="Public API base URL (fallback for email links).",
+    )
+    web_app_url: str | None = Field(
+        default=None,
+        alias="WEB_APP_URL",
+        description="Public web app URL for student-facing links (unsubscribe page).",
     )
     auth_login_max_attempts: int = Field(default=10, alias="AUTH_LOGIN_MAX_ATTEMPTS")
     auth_login_rate_window_seconds: int = Field(default=900, alias="AUTH_LOGIN_RATE_WINDOW_SECONDS")

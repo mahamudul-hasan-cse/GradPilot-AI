@@ -12,7 +12,8 @@ Configure these on the API service (names only — never commit values):
 | `EMAIL_PROVIDER` | Set to `resend` to enable sending; use `none` to disable. |
 | `RESEND_API_KEY` | Resend API key when `EMAIL_PROVIDER=resend`. |
 | `EMAIL_FROM_ADDRESS` | Verified sender address in Resend (e.g. `GradPilot <reminders@yourdomain.com>`). |
-| `APP_PUBLIC_URL` | Public base URL for unsubscribe links in emails (e.g. `https://api.gradpilot.ai`). |
+| `WEB_APP_URL` | Public web app URL for unsubscribe links in emails (e.g. `https://app.gradpilot.ai` → `/unsubscribe?token=…`). |
+| `APP_PUBLIC_URL` | Optional API base URL if `WEB_APP_URL` is not set. |
 
 If the provider is not configured, the cron endpoint returns **503** and does not mark reminders as sent.
 
@@ -40,3 +41,14 @@ Admins may also call this endpoint with a bearer token.
 2. Set `EMAIL_FROM_ADDRESS` to an address on that domain.
 3. Set `RESEND_API_KEY`, `EMAIL_PROVIDER=resend`, `CRON_SECRET`, and `APP_PUBLIC_URL`.
 4. Point your scheduler at the process endpoint (daily is sufficient).
+
+## Migration
+
+`017_deadline_email_reminders` (revises `014_app_activity_meta`). PRs #12 and #13 use `015`/`016` off the same parent; reconcile the Alembic chain when those branches merge.
+
+## Web UI
+
+- **Settings → Notifications** — opt in/out of deadline emails.
+- **Scholarships** — detail modal → save deadline for email reminders.
+- **Applications** — reminder banner and workspace deadlines tab context when opted in.
+- **`/unsubscribe?token=…`** — unsubscribe from email links (no login).

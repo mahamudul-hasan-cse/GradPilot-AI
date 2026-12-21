@@ -19,6 +19,11 @@ const adminRoutes = ["/admin"];
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
+
+  if (pathname === "/unsubscribe" || pathname.startsWith("/unsubscribe/")) {
+    return;
+  }
+
   const isProtected = protectedRoutes.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),
   );

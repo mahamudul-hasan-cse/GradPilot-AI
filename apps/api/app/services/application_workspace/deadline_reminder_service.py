@@ -57,11 +57,14 @@ class DeadlineReminderService:
         return True
 
     def _unsubscribe_url(self, token: str) -> str:
+        web_base = (settings.web_app_url or "").rstrip("/")
+        if web_base:
+            return f"{web_base}/unsubscribe?token={token}"
         base = (settings.app_public_url or "").rstrip("/")
         prefix = settings.api_v1_prefix.rstrip("/")
-        if not base:
-            return f"{prefix}/notifications/unsubscribe?token={token}"
-        return f"{base}{prefix}/notifications/unsubscribe?token={token}"
+        if base:
+            return f"{base}{prefix}/notifications/unsubscribe?token={token}"
+        return f"{prefix}/notifications/unsubscribe?token={token}"
 
     async def preview_for_user(self, user: User) -> list[dict]:
         today = datetime.now(UTC).date()

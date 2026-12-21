@@ -1,9 +1,10 @@
 """Deadline email reminder preferences and send tracking.
 
-Revision ID: 015_deadline_email_reminders
+Revision ID: 017_deadline_email_reminders
 Revises: 014_app_activity_meta
 Create Date: 2026-12-22
 
+Branches PR #12 (015) and PR #13 (016) also extend 014; reconcile down_revision when merging.
 """
 
 from typing import Sequence, Union
@@ -12,7 +13,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects.postgresql import JSON
 
-revision: str = "015_deadline_email_reminders"
+revision: str = "017_deadline_email_reminders"
 down_revision: Union[str, None] = "014_app_activity_meta"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
