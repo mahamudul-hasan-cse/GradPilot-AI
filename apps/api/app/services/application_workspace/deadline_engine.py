@@ -52,11 +52,17 @@ class DeadlineEngine:
         return await self.deadline_repo.get_due_for_reminder(days_ahead=days_ahead)
 
     def should_send_reminder(self, deadline: ApplicationDeadline, *, today: date | None = None) -> bool:
-        if deadline.is_completed or deadline.reminder_sent_at:
-            return False
+        from app.services.application_workspace.reminder_offsets import offsets_due_today
+
         today = today or datetime.now(UTC).date()
-        reminder_date = deadline.due_date - timedelta(days=deadline.reminder_days_before)
-        return today >= reminder_date and today <= deadline.due_date
+        return bool(
+            offsets_due_today(
+                due_date=deadline.due_date,
+                offsets_sent=deadline.reminder_offsets_sent,
+                today=today,
+                is_completed=deadline.is_completed,
+            )
+        )
 
     async def mark_reminder_sent(self, deadline: ApplicationDeadline) -> ApplicationDeadline:
         deadline.reminder_sent_at = datetime.now(UTC)

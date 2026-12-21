@@ -15,6 +15,8 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     role: Mapped[str] = mapped_column(String(50), default="student", nullable=False)
+    deadline_email_reminders_enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    email_unsubscribe_token: Mapped[str | None] = mapped_column(String(64), unique=True, index=True)
 
     profile: Mapped["StudentProfile | None"] = relationship(
         "StudentProfile",
@@ -29,6 +31,11 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
     chat_sessions: Mapped[list["ChatSession"]] = relationship(
         "ChatSession",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+    saved_scholarship_deadlines: Mapped[list["SavedScholarshipDeadline"]] = relationship(
+        "SavedScholarshipDeadline",
         back_populates="user",
         cascade="all, delete-orphan",
     )

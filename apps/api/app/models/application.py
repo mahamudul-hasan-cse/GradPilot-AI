@@ -171,6 +171,7 @@ class ApplicationDeadline(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     due_date: Mapped[date] = mapped_column(Date, index=True, nullable=False)
     reminder_days_before: Mapped[int] = mapped_column(Integer, default=7, nullable=False)
     reminder_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reminder_offsets_sent: Mapped[list[Any]] = mapped_column(JSON, default=list, nullable=False)
     is_completed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     notes: Mapped[str | None] = mapped_column(Text)
 

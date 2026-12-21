@@ -22,3 +22,9 @@ class UserRepository(BaseRepository[User]):
     async def email_exists(self, email: str) -> bool:
         user = await self.get_by_email(email)
         return user is not None
+
+    async def get_by_unsubscribe_token(self, token: str) -> User | None:
+        result = await self.db.execute(
+            select(User).where(User.email_unsubscribe_token == token)
+        )
+        return result.scalar_one_or_none()

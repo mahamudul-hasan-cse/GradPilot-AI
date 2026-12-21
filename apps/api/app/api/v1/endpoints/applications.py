@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import get_current_admin_user, get_current_active_user, require_cron_or_admin
@@ -80,8 +80,16 @@ async def process_deadline_reminders(
     _auth: User | None = Depends(require_cron_or_admin),
 ) -> dict:
     """Process pending deadline reminders (admin/cron endpoint)."""
+    from app.core.email_delivery import EmailNotConfiguredError
+
     service = ApplicationWorkspaceService(db)
-    sent = await service.process_reminders()
+    try:
+        sent = await service.process_reminders()
+    except EmailNotConfiguredError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
     return {"reminders_sent": len(sent), "details": sent}
 
 

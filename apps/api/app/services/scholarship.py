@@ -59,3 +59,12 @@ class ScholarshipService:
                 detail="Scholarship not found",
             )
         return ScholarshipResponse.model_validate(scholarship)
+
+    async def get_scholarship_model(self, scholarship_id: UUID) -> Scholarship:
+        scholarship = await self.scholarship_repo.get_by_id(scholarship_id)
+        if scholarship is None or not scholarship.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Scholarship not found",
+            )
+        return scholarship
