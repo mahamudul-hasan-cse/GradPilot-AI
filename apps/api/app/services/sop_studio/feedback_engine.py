@@ -87,7 +87,12 @@ class SOPFeedbackResult:
 
 class SOPFeedbackEngine:
     def __init__(self, service: GenerativeService | None = None) -> None:
-        if service is None and settings.debug and settings.sop_feedback_dev_mock:
+        if (
+            service is None
+            and settings.sop_feedback_dev_mock
+            and settings.debug
+            and not settings.is_production
+        ):
             from app.services.sop_studio.mock_feedback_provider import MockSOPFeedbackProvider
 
             service = MockSOPFeedbackProvider()
