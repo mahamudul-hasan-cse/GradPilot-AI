@@ -101,7 +101,8 @@ async function runViewport(browser, device, prefix) {
   try {
     assert.match(privacyText, /OpenRouter/i);
     assert.match(privacyText, /Gemini/i);
-    assert.match(privacyText, /\[LEGAL_ENTITY_NAME\]/);
+    assert.match(privacyText, /Md\. Mahamudul Hasan/);
+    assert.match(privacyText, /mahamudulh417@gmail.com/);
     record(`${prefix} privacy`, true, "Draft privacy with AI providers + placeholders");
   } catch (e) {
     record(`${prefix} privacy`, false, String(e.message ?? e));

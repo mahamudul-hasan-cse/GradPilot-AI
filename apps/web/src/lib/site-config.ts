@@ -1,5 +1,5 @@
 /**
- * Public product identity — single place for name, domain, and legal placeholders.
+ * Public product identity — single place for name, domain, and legal contact.
  * GradPilot name is kept for launch; rebrand can update this file only.
  */
 export const SITE_CONFIG = {
@@ -7,11 +7,10 @@ export const SITE_CONFIG = {
   /** Marketing site the app is served from (not gradpilot.com). */
   publicSiteHost: "gradpilot-ai.vercel.app",
   publicSiteUrl: "https://gradpilot-ai.vercel.app",
-  /** Placeholders until the owner supplies real legal identity. */
-  legalEntityName: "[LEGAL_ENTITY_NAME]",
-  legalContactEmail: "[LEGAL_CONTACT_EMAIL]",
+  legalEntityName: "Md. Mahamudul Hasan",
+  legalContactEmail: "mahamudulh417@gmail.com",
   privacyDraftNotice:
-    "Draft for owner review — not legal advice. Replace placeholders before relying on this in production.",
+    "Draft for owner review — not legal advice. Have a qualified adviser review before relying on this in production.",
   launch: {
     /** Core product is free at launch; paid extras come later. */
     freeNowHeadline: "Free access while we launch",
