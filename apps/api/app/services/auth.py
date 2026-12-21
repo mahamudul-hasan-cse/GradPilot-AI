@@ -2,6 +2,8 @@ from fastapi import HTTPException, status
 from jose import JWTError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.email import normalize_email
+from app.core.rate_limit import get_rate_limiter
 from app.core.security import (
     create_access_token,
     create_refresh_token,
@@ -27,20 +29,35 @@ class AuthService:
             )
 
         user = User(
-            email=data.email,
+            email=normalize_email(data.email),
             hashed_password=get_password_hash(data.password),
             full_name=data.full_name,
         )
         created = await self.user_repo.create(user)
         return UserResponse.model_validate(created)
 
-    async def login(self, data: UserLogin) -> TokenResponse:
+    async def login(self, data: UserLogin, *, client_host: str | None = None) -> TokenResponse:
+        limiter = get_rate_limiter()
+        rate_key = f"login:{normalize_email(data.email)}:{client_host or 'unknown'}"
+        attempt = await limiter.consume(
+            rate_key,
+            limit=settings.auth_login_max_attempts,
+            window_seconds=settings.auth_login_rate_window_seconds,
+        )
+        if not attempt.allowed:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many login attempts. Try again later.",
+                headers={"Retry-After": str(attempt.retry_after_seconds)},
+            )
+
         user = await self.user_repo.get_by_email(data.email)
         if user is None or not verify_password(data.password, user.hashed_password):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Incorrect email or password",
             )
+        await limiter.reset(rate_key)
         if not user.is_active:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

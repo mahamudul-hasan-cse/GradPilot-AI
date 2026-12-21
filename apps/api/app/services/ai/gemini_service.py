@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 
 from app.core.config import present_secret, settings
+from app.services.ai.errors import GenerativeAIError
 
 logger = logging.getLogger(__name__)
 
@@ -37,9 +38,12 @@ class GeminiService:
         *,
         system: str | None = None,
         temperature: float = 0.2,
+        use_fallback: bool = True,
     ) -> str:
         if not self.api_key:
-            return fallback_response(prompt)
+            if use_fallback:
+                return fallback_response(prompt)
+            raise GenerativeAIError("AI provider is not configured")
 
         # The key is passed via header so it never appears in URLs or logs.
         url = (
@@ -49,7 +53,10 @@ class GeminiService:
         headers = {"x-goog-api-key": self.api_key}
         payload: dict[str, Any] = {
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": temperature},
+            "generationConfig": {
+                "temperature": temperature,
+                "maxOutputTokens": settings.llm_max_output_tokens,
+            },
         }
         if system:
             payload["systemInstruction"] = {"parts": [{"text": system}]}
@@ -74,7 +81,9 @@ class GeminiService:
                     logger.warning("Gemini request error (%s); using fallback.", type(exc).__name__)
                     break
 
-        return fallback_response(prompt)
+        if use_fallback:
+            return fallback_response(prompt)
+        raise GenerativeAIError("Gemini request failed")
 
     async def chat(
         self,

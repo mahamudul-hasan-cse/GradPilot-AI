@@ -18,6 +18,8 @@ class SOPRewriteEngine:
         user_prompt += f"\nOriginal text:\n{content}\n\nOutput only the rewritten text."
 
         llm = get_llm_provider()
-        text = await llm.generate(system=self.SYSTEM, user=user_prompt, temperature=0.3)
+        text = await llm.generate(
+            system=self.SYSTEM, user=user_prompt, temperature=0.3, use_fallback=False
+        )
         reason = f"Rewrite applied: {instruction}" + (f" (section: {section})" if section else "")
         return text.strip(), reason

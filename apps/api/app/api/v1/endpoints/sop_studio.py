@@ -5,6 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.ai_quota import require_sop_ai_quota
 from app.core.dependencies import get_current_active_user
 from app.db.session import get_db
 from app.models.user import User
@@ -144,7 +145,7 @@ async def get_word_count(
 async def ai_draft_sop(
     document_id: UUID,
     request: SOPDraftRequest | None = None,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_sop_ai_quota),
     db: AsyncSession = Depends(get_db),
 ) -> SOPAIActionResponse:
     """
@@ -161,7 +162,7 @@ async def ai_draft_sop(
 async def ai_rewrite_sop(
     document_id: UUID,
     request: SOPRewriteRequest,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_sop_ai_quota),
     db: AsyncSession = Depends(get_db),
 ) -> SOPAIActionResponse:
     """**AI Rewrite** — improve clarity, tone, or a specific section per instruction."""
@@ -173,7 +174,7 @@ async def ai_rewrite_sop(
 async def grammar_review_sop(
     document_id: UUID,
     request: SOPGrammarRequest,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_sop_ai_quota),
     db: AsyncSession = Depends(get_db),
 ) -> SOPGrammarResponse:
     """**Grammar Review** — rule-based checks with optional LLM polish."""
@@ -185,7 +186,7 @@ async def grammar_review_sop(
 async def tailor_university_sop(
     document_id: UUID,
     request: SOPTailorUniversityRequest,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_sop_ai_quota),
     db: AsyncSession = Depends(get_db),
 ) -> SOPAIActionResponse:
     """**University-specific tailoring** — adapt SOP for a target program."""
@@ -197,7 +198,7 @@ async def tailor_university_sop(
 async def tailor_scholarship_sop(
     document_id: UUID,
     request: SOPTailorScholarshipRequest,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_sop_ai_quota),
     db: AsyncSession = Depends(get_db),
 ) -> SOPAIActionResponse:
     """**Scholarship-specific tailoring** — adapt SOP for a funding application."""
