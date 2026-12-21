@@ -419,7 +419,20 @@ export const api = {
         method: "DELETE",
         token,
       }),
+    exportDocument: (token: string, id: string, format: "pdf" | "docx" | "markdown") =>
+      request<SOPExportResponse>(`/sop-studio/documents/${id}/export?format=${format}`, {
+        method: "POST",
+        token,
+      }),
   },
+};
+
+export type SOPExportResponse = {
+  format: string;
+  filename: string;
+  content_base64: string | null;
+  content_text: string | null;
+  mime_type: string;
 };
 
 export type SOPDocument = {

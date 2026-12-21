@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Loader2, PenLine, Sparkles, Trash2 } from "lucide-react";
+import { Download, Loader2, PenLine, Sparkles, Trash2 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 
@@ -33,6 +33,7 @@ export default function SopStudioPage() {
   const [editorText, setEditorText] = useState("");
   const [loadingDocs, setLoadingDocs] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const [university, setUniversity] = useState("");
   const [program, setProgram] = useState("");
@@ -81,12 +82,28 @@ export default function SopStudioPage() {
   }, [loadDocuments, loadOverview]);
 
   useEffect(() => {
-    if (!selected) return;
-    setEditorText(selected.current_content_plain ?? "");
-    setUniversity(selected.university_name ?? "");
-    setProgram(selected.program_name ?? "");
-    setStatement(selected.current_content_plain ?? "");
-  }, [selected]);
+    if (!token || !selectedId) return;
+    let cancelled = false;
+
+    async function loadSelectedContent() {
+      try {
+        const doc = await api.sopStudio.getDocument(token, selectedId);
+        if (cancelled) return;
+        setDocuments((prev) => prev.map((d) => (d.id === doc.id ? doc : d)));
+        setEditorText(doc.current_content_plain ?? "");
+        setUniversity(doc.university_name ?? "");
+        setProgram(doc.program_name ?? "");
+        setStatement(doc.current_content_plain ?? "");
+      } catch (err) {
+        toast.error(err instanceof ApiError ? err.message : "Could not load SOP content");
+      }
+    }
+
+    void loadSelectedContent();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId, token]);
 
   async function createDocument() {
     if (!token) return;
@@ -115,6 +132,32 @@ export default function SopStudioPage() {
       toast.error(err instanceof ApiError ? err.message : "Autosave failed");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function exportPdf() {
+    if (!token || !selectedId) return;
+    setExporting(true);
+    try {
+      const file = await api.sopStudio.exportDocument(token, selectedId, "pdf");
+      if (!file.content_base64) {
+        throw new Error("No PDF returned");
+      }
+      const binary = atob(file.content_base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      const blob = new Blob([bytes], { type: file.mime_type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.filename;
+      link.click();
+      URL.revokeObjectURL(url);
+      toast.success("PDF downloaded");
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "PDF export failed");
+    } finally {
+      setExporting(false);
     }
   }
 
@@ -198,9 +241,19 @@ export default function SopStudioPage() {
                     className="min-h-[280px] font-mono text-sm"
                     aria-label="SOP draft"
                   />
-                  <Button type="button" onClick={saveEditor} disabled={saving}>
-                    {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : "Save draft"}
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" onClick={saveEditor} disabled={saving}>
+                      {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : "Save draft"}
+                    </Button>
+                    <Button type="button" variant="outline" onClick={exportPdf} disabled={exporting}>
+                      {exporting ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                      ) : (
+                        <Download className="h-4 w-4" aria-hidden />
+                      )}
+                      Export PDF
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             )}

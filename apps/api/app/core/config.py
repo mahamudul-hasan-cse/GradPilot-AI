@@ -148,6 +148,7 @@ class Settings(BaseSettings):
     sop_feedback_daily_limit: int = Field(default=3, ge=1, alias="SOP_FEEDBACK_DAILY_LIMIT")
     sop_feedback_monthly_limit: int = Field(default=15, ge=1, alias="SOP_FEEDBACK_MONTHLY_LIMIT")
     sop_feedback_timeout_seconds: float = Field(default=60.0, gt=0, alias="SOP_FEEDBACK_TIMEOUT_SECONDS")
+    sop_feedback_dev_mock: bool = Field(default=False, alias="SOP_FEEDBACK_DEV_MOCK")
 
     document_upload_dir: str = Field(default="uploads", validation_alias=AliasChoices("UPLOAD_DIR", "DOCUMENT_UPLOAD_DIR"))
     document_ocr_provider: str = Field(default="fallback", alias="DOCUMENT_OCR_PROVIDER")
