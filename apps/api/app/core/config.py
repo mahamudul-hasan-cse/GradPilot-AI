@@ -148,6 +148,9 @@ class Settings(BaseSettings):
     # "blob" is reserved for Azure Blob storage (not implemented yet; falls back to local).
     upload_backend: Literal["local", "blob"] = Field(default="local", alias="UPLOAD_BACKEND")
 
+    public_analytics_enabled: bool = Field(default=True, alias="PUBLIC_ANALYTICS_ENABLED")
+    public_feedback_enabled: bool = Field(default=True, alias="PUBLIC_FEEDBACK_ENABLED")
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: str | List[str]) -> str:

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:site-config": "node scripts/check-site-config.mjs"
   },
   "dependencies": {
     "@gradpilot/shared": "*",

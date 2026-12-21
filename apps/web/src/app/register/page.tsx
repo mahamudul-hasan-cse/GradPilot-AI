@@ -13,7 +13,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { trackEvent } from "@/lib/analytics";
 import { api } from "@/lib/api";
+import { SITE_CONFIG } from "@/lib/site-config";
 
 const schema = z.object({
   full_name: z.string().min(2, "Name must be at least 2 characters"),
@@ -32,6 +34,7 @@ export default function RegisterPage() {
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
   async function onSubmit(data: FormData) {
+    trackEvent("register_start");
     try {
       await api.auth.register(data.email, data.password, data.full_name);
       const result = await signIn("credentials", {
@@ -44,7 +47,8 @@ export default function RegisterPage() {
         router.push("/login");
         return;
       }
-      toast.success("Welcome to GradPilot!");
+      trackEvent("register_complete");
+      toast.success(`Welcome to ${SITE_CONFIG.productName}!`);
       router.push("/dashboard");
       router.refresh();
     } catch (err) {
@@ -61,7 +65,7 @@ export default function RegisterPage() {
             <GraduationCap className="h-5 w-5" aria-hidden />
           </div>
           <CardTitle className="text-2xl">Create your account</CardTitle>
-          <CardDescription>Start your study abroad journey for free</CardDescription>
+          <CardDescription>{SITE_CONFIG.launch.freeNowHeadline}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -85,6 +89,17 @@ export default function RegisterPage() {
               Create account
             </Button>
           </form>
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            By creating an account you agree to our{" "}
+            <Link href="/terms" className="text-primary hover:underline">
+              Terms (draft)
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="text-primary hover:underline">
+              Privacy Policy (draft)
+            </Link>
+            .
+          </p>
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Already have an account?{" "}
             <Link href="/login" className="text-primary hover:underline">Sign in</Link>

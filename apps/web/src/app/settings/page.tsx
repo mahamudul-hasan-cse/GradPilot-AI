@@ -2,6 +2,7 @@
 
 import { useSession } from "next-auth/react";
 
+import { FeedbackForm } from "@/components/marketing/feedback-form";
 import { AppShell } from "@/components/layout/app-shell";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +21,7 @@ export default function SettingsPage() {
           <TabsTrigger value="account">Account</TabsTrigger>
           <TabsTrigger value="appearance">Appearance</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
+          <TabsTrigger value="feedback">Feedback</TabsTrigger>
         </TabsList>
 
         <TabsContent value="account" className="mt-6 space-y-6">
@@ -57,6 +59,20 @@ export default function SettingsPage() {
                 <p className="text-sm text-muted-foreground">Toggle between light and dark mode</p>
               </div>
               <ThemeToggle />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="feedback" className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Send feedback</CardTitle>
+              <CardDescription>
+                Tell us what to improve. Do not paste transcripts, SOPs, or other personal documents.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FeedbackForm />
             </CardContent>
           </Card>
         </TabsContent>
