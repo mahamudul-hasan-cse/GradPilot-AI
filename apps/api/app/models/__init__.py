@@ -15,6 +15,7 @@ from app.models.knowledge_document import KnowledgeDocument
 from app.models.profile_analysis import ProfileAnalysis
 from app.models.recommendation import RecommendationHistory
 from app.models.scholarship_recommendation import ScholarshipRecommendationHistory
+from app.models.saved_scholarship_deadline import SavedScholarshipDeadline
 from app.models.scholarship import Scholarship
 from app.models.sop_studio import (
     AIUsageEvent,
@@ -41,6 +42,7 @@ __all__ = [
     "University",
     "Program",
     "Scholarship",
+    "SavedScholarshipDeadline",
     "Application",
     "ApplicationDocument",
     "ApplicationTask",

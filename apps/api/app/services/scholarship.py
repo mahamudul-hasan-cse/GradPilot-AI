@@ -1,8 +1,11 @@
+from __future__ import annotations
+
 from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.scholarship import Scholarship
 from app.repositories.scholarship import ScholarshipRepository
 from app.schemas.common import PaginatedResponse
 from app.schemas.scholarship import ScholarshipResponse
@@ -51,3 +54,12 @@ class ScholarshipService:
                 detail="Scholarship not found",
             )
         return ScholarshipResponse.model_validate(scholarship)
+
+    async def get_scholarship_model(self, scholarship_id: UUID) -> Scholarship:
+        scholarship = await self.scholarship_repo.get_by_id(scholarship_id)
+        if scholarship is None or not scholarship.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Scholarship not found",
+            )
+        return scholarship

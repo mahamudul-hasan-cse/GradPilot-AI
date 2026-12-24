@@ -109,10 +109,14 @@ class TestDeadlineEngine:
             title="App Deadline",
             due_date=date(2026, 12, 1),
             reminder_days_before=14,
+            reminder_offsets_sent=[],
             is_completed=False,
         )
-        assert engine.should_send_reminder(deadline, today=date(2026, 11, 20)) is True
+        # 11 days before due = within 14-day window, first standard offset (14) not yet due on 11/20
+        assert engine.should_send_reminder(deadline, today=date(2026, 11, 17)) is True
         assert engine.should_send_reminder(deadline, today=date(2026, 10, 1)) is False
+        deadline.reminder_offsets_sent = [14]
+        assert engine.should_send_reminder(deadline, today=date(2026, 11, 17)) is False
 
     def test_completed_deadline_no_reminder(self):
         from app.models.application import ApplicationDeadline

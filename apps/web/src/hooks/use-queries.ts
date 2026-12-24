@@ -188,6 +188,85 @@ export function useUploadDocument() {
   });
 }
 
+export function useDeadlineEmailPreferences() {
+  const { data: session } = useSession();
+  return useQuery({
+    queryKey: ["deadline-email-preferences", session?.user?.id],
+    queryFn: () => api.notifications.getDeadlineEmailPreferences(session!.accessToken),
+    enabled: !!session?.accessToken,
+  });
+}
+
+export function useUpdateDeadlineEmailPreferences() {
+  const { data: session } = useSession();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (enabled: boolean) =>
+      api.notifications.updateDeadlineEmailPreferences(session!.accessToken, enabled),
+    onSuccess: (data) => {
+      toast.success(
+        data.deadline_email_reminders_enabled
+          ? "Deadline email reminders enabled"
+          : "Deadline email reminders turned off",
+      );
+      queryClient.invalidateQueries({ queryKey: ["deadline-email-preferences"] });
+      queryClient.invalidateQueries({ queryKey: ["deadline-reminders-preview"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+}
+
+export function useDeadlineRemindersPreview() {
+  const { data: session } = useSession();
+  const prefs = useDeadlineEmailPreferences();
+  return useQuery({
+    queryKey: ["deadline-reminders-preview", session?.user?.id],
+    queryFn: () => api.notifications.previewDeadlineReminders(session!.accessToken),
+    enabled: !!session?.accessToken && !!prefs.data?.deadline_email_reminders_enabled,
+  });
+}
+
+export function useSavedScholarshipDeadlines() {
+  const { data: session } = useSession();
+  return useQuery({
+    queryKey: ["saved-scholarship-deadlines", session?.user?.id],
+    queryFn: () => api.scholarships.savedDeadlines(session!.accessToken),
+    enabled: !!session?.accessToken,
+  });
+}
+
+export function useSaveScholarshipDeadline() {
+  const { data: session } = useSession();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (scholarshipId: string) => api.scholarships.saveDeadline(session!.accessToken, scholarshipId),
+    onSuccess: () => {
+      toast.success("Scholarship deadline saved for email reminders");
+      queryClient.invalidateQueries({ queryKey: ["saved-scholarship-deadlines"] });
+      queryClient.invalidateQueries({ queryKey: ["deadline-reminders-preview"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+}
+
+export function useRemoveSavedScholarshipDeadline() {
+  const { data: session } = useSession();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (scholarshipId: string) =>
+      api.scholarships.removeSavedDeadline(session!.accessToken, scholarshipId),
+    onSuccess: () => {
+      toast.success("Removed from saved scholarship deadlines");
+      queryClient.invalidateQueries({ queryKey: ["saved-scholarship-deadlines"] });
+      queryClient.invalidateQueries({ queryKey: ["deadline-reminders-preview"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+}
+
 export function useUpdateProfile() {
   const { data: session } = useSession();
   const queryClient = useQueryClient();

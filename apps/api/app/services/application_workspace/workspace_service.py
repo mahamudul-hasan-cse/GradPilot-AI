@@ -417,18 +417,10 @@ class ApplicationWorkspaceService:
         return ApplicationAnalyticsResponse(**data)
 
     async def process_reminders(self) -> list[dict]:
-        pending = await self.deadline_engine.get_pending_reminders()
-        sent = []
-        for deadline in pending:
-            if self.deadline_engine.should_send_reminder(deadline):
-                await self.deadline_engine.mark_reminder_sent(deadline)
-                sent.append({
-                    "deadline_id": str(deadline.id),
-                    "application_id": str(deadline.application_id),
-                    "title": deadline.title,
-                    "due_date": deadline.due_date.isoformat(),
-                })
-        return sent
+        from app.services.application_workspace.deadline_reminder_service import DeadlineReminderService
+
+        service = DeadlineReminderService(self.db)
+        return await service.process_all()
 
     def _to_response(self, app: Application) -> ApplicationResponse:
         return ApplicationResponse.model_validate(app)

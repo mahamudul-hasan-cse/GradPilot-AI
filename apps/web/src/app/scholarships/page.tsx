@@ -17,7 +17,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { useScholarshipsInfinite } from "@/hooks/use-queries";
+import {
+  useRemoveSavedScholarshipDeadline,
+  useSaveScholarshipDeadline,
+  useSavedScholarshipDeadlines,
+  useScholarshipsInfinite,
+  useDeadlineEmailPreferences,
+} from "@/hooks/use-queries";
 import type { Scholarship } from "@gradpilot/shared";
 
 const DEGREE_FILTERS = ["All", "masters", "phd", "undergraduate"];
@@ -108,11 +114,17 @@ function ScholarshipCard({ s, onClick }: { s: Scholarship; onClick: () => void }
 }
 
 function ScholarshipModal({ s, open, onClose }: { s: Scholarship | null; open: boolean; onClose: () => void }) {
+  const { data: saved } = useSavedScholarshipDeadlines();
+  const { data: emailPrefs } = useDeadlineEmailPreferences();
+  const saveDeadline = useSaveScholarshipDeadline();
+  const removeSaved = useRemoveSavedScholarshipDeadline();
+
   if (!s) return null;
   const deadlineText = deadlineLabel(s);
   const checkedText = s.last_checked_at
     ? new Date(s.last_checked_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
     : null;
+  const isSaved = saved?.some((row) => row.scholarship_id === s.id) ?? false;
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-lg">
@@ -189,6 +201,31 @@ function ScholarshipModal({ s, open, onClose }: { s: Scholarship | null; open: b
               <span className="text-xs text-muted-foreground">
                 {s.funding_type === "full" ? "Covers tuition + living expenses" : "Partial tuition support"}
               </span>
+            </div>
+          )}
+
+          {s.deadline && (
+            <div>
+              {!emailPrefs?.deadline_email_reminders_enabled ? (
+                <p className="text-xs text-muted-foreground rounded-md border border-dashed p-3">
+                  Turn on deadline email reminders in{" "}
+                  <a href="/settings?tab=notifications" className="text-primary underline-offset-4 hover:underline">
+                    Settings
+                  </a>{" "}
+                  before saving this deadline.
+                </p>
+              ) : (
+                <Button
+                  type="button"
+                  variant={isSaved ? "outline" : "secondary"}
+                  className="w-full gap-2"
+                  disabled={saveDeadline.isPending || removeSaved.isPending}
+                  onClick={() => (isSaved ? removeSaved.mutate(s.id) : saveDeadline.mutate(s.id))}
+                >
+                  <Calendar className="h-4 w-4" aria-hidden />
+                  {isSaved ? "Remove saved deadline reminder" : "Save deadline for email reminders"}
+                </Button>
+              )}
             </div>
           )}
 

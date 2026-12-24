@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DeadlineReminderStatus } from "@/components/notifications/deadline-reminder-banner";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -98,6 +99,7 @@ export default function ApplicationDetailPage() {
         </TabsContent>
 
         <TabsContent value="deadlines" className="mt-4 space-y-2">
+          <DeadlineReminderStatus />
           {(workspace?.deadlines ?? []).length === 0 ? (
             <p className="text-sm text-muted-foreground">No deadlines set.</p>
           ) : (

@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { DeadlineReminderBanner } from "@/components/notifications/deadline-reminder-banner";
 import { useApplications } from "@/hooks/use-queries";
 
 const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline" | "success" | "warning"> = {
@@ -41,6 +42,7 @@ export default function ApplicationsPage() {
 
   return (
     <AppShell title="Application Workspace" description="Track and manage your applications">
+      <DeadlineReminderBanner />
       <div className="mb-6 flex justify-end">
         <Button asChild>
           <Link href="/applications/new">
