@@ -42,3 +42,11 @@ class Scholarship(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     external_id: Mapped[str | None] = mapped_column(String(255), unique=True, index=True)
     last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     deadline_status: Mapped[str | None] = mapped_column(String(32), index=True)
+    # First day the round opens. With opens_text set, the last day of that published window.
+    opens_on: Mapped[date | None] = mapped_column(Date)
+    opens_text: Mapped[str | None] = mapped_column(String(120))
+    # Set when each university, course, etc. has its own deadline. deadline stays empty.
+    dates_vary_by: Mapped[str | None] = mapped_column(String(50))
+    # Last day the stored status can be trusted. Used only to work out status, never shown.
+    status_until: Mapped[date | None] = mapped_column(Date)
+    dates_note: Mapped[str | None] = mapped_column(Text)

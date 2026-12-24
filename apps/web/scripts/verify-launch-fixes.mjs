@@ -123,9 +123,10 @@ await check("universities: shows the catalog total, not the page size", async ()
 await check("landing counts match the catalog pages", async () => {
   const [universities, scholarships] = await Promise.all([
     getJson("/universities?limit=1"),
-    getJson("/scholarships?limit=1"),
+    getJson("/scholarships?limit=100"),
   ]);
-  const expected = catalogLine({ universities: universities.total, open_scholarships: scholarships.total });
+  const open = scholarships.items.filter((scholarship) => scholarship.status === "open");
+  const expected = catalogLine({ universities: universities.total, open_scholarships: open.length });
   await desktop.goto(baseUrl);
   await desktop.getByText(expected).waitFor();
 });

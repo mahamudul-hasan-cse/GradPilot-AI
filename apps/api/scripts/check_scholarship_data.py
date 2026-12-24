@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Flag scholarship records with passed deadlines, dead links, or stale last-checked dates."""
+"""Flag scholarship records whose round has ended, dead links, or stale last-checked dates."""
 
 from __future__ import annotations
 
@@ -19,25 +19,20 @@ from app.db.session import AsyncSessionLocal
 from app.models.scholarship import Scholarship
 from app.services.scholarship_verification import (
     STALE_CHECK_DAYS,
-    compute_is_expired,
     compute_is_stale,
-    is_deadline_passed,
+    reference_today,
+    round_has_ended,
 )
 
 
 async def check_deadlines(session, reference: date) -> list[str]:
-    issues: list[str] = []
-    rows = (await session.execute(select(Scholarship))).scalars().all()
-    for row in rows:
-        if row.is_active and is_deadline_passed(row.deadline, reference=reference):
-            if row.deadline_status not in ("unannounced", "expected", "closed"):
-                issues.append(
-                    f"ACTIVE_PAST_DEADLINE id={row.id} external_id={row.external_id} deadline={row.deadline}"
-                )
-        if compute_is_expired(deadline=row.deadline, deadline_status=row.deadline_status, reference=reference):
-            if row.is_active and row.deadline_status == "closed":
-                issues.append(f"ACTIVE_CLOSED id={row.id} external_id={row.external_id}")
-    return issues
+    """Rows whose last known round is over, so the next one needs looking up."""
+    rows = (await session.execute(select(Scholarship).where(Scholarship.is_active.is_(True)))).scalars().all()
+    return [
+        f"ROUND_ENDED id={row.id} external_id={row.external_id} last_day={row.deadline or row.status_until}"
+        for row in rows
+        if round_has_ended(row, reference=reference)
+    ]
 
 
 async def check_stale(session, reference: datetime, stale_days: int) -> list[str]:
@@ -86,7 +81,7 @@ async def main() -> int:
     parser.add_argument("--url-limit", type=int, default=20)
     args = parser.parse_args()
 
-    today = date.today()
+    today = reference_today()
     now = datetime.now(timezone.utc)
     issues: list[str] = []
 
