@@ -1,8 +1,8 @@
 import type { Session } from "next-auth";
 
-import type { PaginatedResponse } from "@gradpilot/shared";
+import type { PaginatedResponse, Scholarship } from "@gradpilot/shared";
 
-import { ApiError, type Scholarship } from "./api";
+import { ApiError } from "./api";
 import { apiErrorMessage } from "./api-error-message";
 import { getApiV1Url } from "./utils";
 

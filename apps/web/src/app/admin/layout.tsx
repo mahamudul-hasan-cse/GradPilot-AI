@@ -14,7 +14,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const ADMIN_NAV = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
+  { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/scholarships", label: "Scholarships", icon: Wallet },
   { href: "/admin/ingestion", label: "Ingestion", icon: Database },
@@ -36,9 +36,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <nav className="flex flex-wrap gap-1" aria-label="Admin sections">
             {ADMIN_NAV.map((item) => {
               const Icon = item.icon;
-              const active = item.exact
-                ? pathname === item.href
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const active =
+                item.href === "/admin"
+                  ? pathname === "/admin"
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
                   key={item.href}
