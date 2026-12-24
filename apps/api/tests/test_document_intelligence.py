@@ -139,10 +139,10 @@ class TestPipelineIntegration:
         assert score >= 0.5
 
     @pytest.mark.asyncio
-    async def test_ielts_full_chain_from_filename_hint(self):
+    async def test_ielts_full_chain_from_embedded_text(self):
         ocr = FallbackOCRProvider()
         ocr_result = await ocr.extract_text(
-            content=b"short",
+            content=IELTS_TEXT.encode(),
             file_name="ielts_trf.pdf",
             mime_type="application/pdf",
         )

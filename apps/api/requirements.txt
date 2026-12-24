@@ -21,6 +21,7 @@ qdrant-client==1.12.2
 
 # Utils
 httpx==0.28.1
+azure-storage-blob==12.24.1
 email-validator==2.2.0
 redis==5.2.1
 

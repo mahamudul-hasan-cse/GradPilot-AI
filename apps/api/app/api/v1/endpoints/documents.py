@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.dependencies import get_current_active_user
 from app.db.session import get_db
 from app.models.user import User
+from app.schemas.common import MessageResponse
 from app.schemas.document_intelligence import (
     DocumentJobResponse,
     DocumentUploadResponse,
@@ -107,6 +108,18 @@ async def validate_document(
     """Re-run validation rules on extracted document fields."""
     service = DocumentIntelligenceService(db)
     return await service.validate_document(current_user, document_id)
+
+
+@router.delete("/{document_id}", response_model=MessageResponse)
+async def delete_document(
+    document_id: UUID,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> MessageResponse:
+    """Delete an uploaded document and its private storage object."""
+    service = DocumentIntelligenceService(db)
+    await service.delete_document(current_user, document_id)
+    return MessageResponse(message="Document deleted")
 
 
 @router.get("/{document_id}/versions", response_model=DocumentVersionResponse)

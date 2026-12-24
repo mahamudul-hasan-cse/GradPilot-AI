@@ -26,3 +26,8 @@ def validate_environment() -> None:
 
     if not (present_secret(settings.openrouter_api_key) or present_secret(settings.gemini_api_key)):
         raise RuntimeError("OPENROUTER_API_KEY or GEMINI_API_KEY is required in production")
+
+    if settings.upload_backend == "blob" and not present_secret(settings.azure_storage_connection_string):
+        raise RuntimeError(
+            "AZURE_STORAGE_CONNECTION_STRING is required when UPLOAD_BACKEND=blob in production"
+        )
