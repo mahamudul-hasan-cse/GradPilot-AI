@@ -1,10 +1,8 @@
 """Launch waitlist, feedback, and anonymous analytics tables
 
-Revision ID: 016_launch_public
-Revises: 015_scholarship_verification
+Revision ID: 017_launch_public
+Revises: 016_scholarship_verification
 Create Date: 2025-12-22
-
-Apply after 015_scholarship_source_verification (PR #12) is on the branch.
 
 """
 
@@ -13,8 +11,8 @@ from typing import Sequence, Union
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "016_launch_public"
-down_revision: Union[str, None] = "015_scholarship_verification"
+revision: str = "017_launch_public"
+down_revision: Union[str, None] = "016_scholarship_verification"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

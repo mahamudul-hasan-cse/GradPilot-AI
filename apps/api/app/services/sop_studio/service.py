@@ -55,6 +55,7 @@ from app.schemas.sop_studio import (
 from app.services.digital_twin.aggregator import TwinAggregator
 from app.services.digital_twin.orchestrator import AIOrchestrator
 from app.services.digital_twin.types import TwinEventType
+from app.services.ai.errors import AIServiceError
 from app.services.sop_studio.draft_engine import SOPDraftEngine
 from app.services.sop_studio.export_engine import SOPExportEngine
 from app.services.sop_studio.grammar_engine import SOPGrammarEngine
@@ -167,8 +168,7 @@ class SOPStudioService:
         )
 
         doc.word_count = words
-        if not doc.current_version_id:
-            doc.current_version_id = version.id
+        doc.current_version_id = version.id
         await self.doc_repo.update(doc)
         await self._log_history(
             doc.id, user_id, "autosave", version_id=version.id, details={"word_count": words}
@@ -182,16 +182,19 @@ class SOPStudioService:
         context = await self._build_student_context(user.id)
         target_words = request.target_word_count or doc.target_word_count
 
-        plain, reason = await self.draft_engine.generate(
-            student_context=context,
-            university_name=doc.university_name,
-            program_name=doc.program_name,
-            scholarship_name=doc.scholarship_name,
-            themes=request.themes,
-            tone=request.tone,
-            target_word_count=target_words,
-            extra_prompt=request.prompt,
-        )
+        try:
+            plain, reason = await self.draft_engine.generate(
+                student_context=context,
+                university_name=doc.university_name,
+                program_name=doc.program_name,
+                scholarship_name=doc.scholarship_name,
+                themes=request.themes,
+                tone=request.tone,
+                target_word_count=target_words,
+                extra_prompt=request.prompt,
+            )
+        except AIServiceError as exc:
+            raise _ai_action_http_error(exc) from exc
         return await self._apply_ai_content(
             doc, user.id, plain, source_action="ai_draft", reason=reason, change_summary="AI draft generated"
         )
@@ -200,11 +203,14 @@ class SOPStudioService:
         self, user_id: UUID, document_id: UUID, request: SOPRewriteRequest
     ) -> SOPAIActionResponse:
         doc = await self._require_document(document_id, user_id)
-        plain, reason = await self.rewrite_engine.rewrite(
-            content=request.content_plain,
-            instruction=request.instruction,
-            section=request.section,
-        )
+        try:
+            plain, reason = await self.rewrite_engine.rewrite(
+                content=request.content_plain,
+                instruction=request.instruction,
+                section=request.section,
+            )
+        except AIServiceError as exc:
+            raise _ai_action_http_error(exc) from exc
         return await self._apply_ai_content(
             doc,
             user_id,
@@ -233,12 +239,15 @@ class SOPStudioService:
         self, user_id: UUID, document_id: UUID, request: SOPTailorUniversityRequest
     ) -> SOPAIActionResponse:
         doc = await self._require_document(document_id, user_id)
-        plain, reason = await self.tailoring_engine.tailor_university(
-            content=request.content_plain,
-            university_name=request.university_name,
-            program_name=request.program_name,
-            highlights=request.highlights,
-        )
+        try:
+            plain, reason = await self.tailoring_engine.tailor_university(
+                content=request.content_plain,
+                university_name=request.university_name,
+                program_name=request.program_name,
+                highlights=request.highlights,
+            )
+        except AIServiceError as exc:
+            raise _ai_action_http_error(exc) from exc
         doc.university_name = request.university_name
         doc.program_name = request.program_name
         await self.doc_repo.update(doc)
@@ -255,12 +264,15 @@ class SOPStudioService:
         self, user_id: UUID, document_id: UUID, request: SOPTailorScholarshipRequest
     ) -> SOPAIActionResponse:
         doc = await self._require_document(document_id, user_id)
-        plain, reason = await self.tailoring_engine.tailor_scholarship(
-            content=request.content_plain,
-            scholarship_name=request.scholarship_name,
-            provider=request.provider,
-            eligibility_notes=request.eligibility_notes,
-        )
+        try:
+            plain, reason = await self.tailoring_engine.tailor_scholarship(
+                content=request.content_plain,
+                scholarship_name=request.scholarship_name,
+                provider=request.provider,
+                eligibility_notes=request.eligibility_notes,
+            )
+        except AIServiceError as exc:
+            raise _ai_action_http_error(exc) from exc
         doc.scholarship_name = request.scholarship_name
         await self.doc_repo.update(doc)
         return await self._apply_ai_content(
@@ -643,3 +655,14 @@ class SOPStudioService:
 
     def _to_comment_response(self, comment: SOPComment) -> SOPCommentResponse:
         return SOPCommentResponse.model_validate(comment)
+
+
+def _ai_action_http_error(exc: AIServiceError) -> HTTPException:
+    """Never persist fallback text that may echo prompts or profile context."""
+    return HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail=(
+            "AI assistance is unavailable right now. Your document was not changed. "
+            "Try again later when an AI provider is configured."
+        ),
+    )

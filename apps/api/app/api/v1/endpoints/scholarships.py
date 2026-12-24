@@ -15,6 +15,7 @@ router = APIRouter(prefix="/scholarships", tags=["Scholarships"])
 async def list_scholarships(
     country: str | None = Query(default=None),
     q: str | None = Query(default=None, description="Search by title or provider"),
+    include_expired: bool = Query(default=False, description="Include closed or past-deadline scholarships"),
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
@@ -23,6 +24,7 @@ async def list_scholarships(
     return await service.search_scholarships(
         country=country,
         query=q,
+        include_expired=include_expired,
         skip=skip,
         limit=limit,
     )

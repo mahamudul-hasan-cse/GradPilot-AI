@@ -5,6 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.ai_quota import require_sop_ai_quota
 from app.core.dependencies import get_current_active_user
 from app.db.session import get_db
 from app.models.user import User
@@ -21,6 +22,9 @@ from app.schemas.sop_studio import (
     SOPDocumentUpdate,
     SOPDraftRequest,
     SOPExportResponse,
+    SOPFeedbackOverview,
+    SOPFeedbackRequest,
+    SOPFeedbackResponse,
     SOPGrammarRequest,
     SOPGrammarResponse,
     SOPHistoryResponse,
@@ -34,6 +38,7 @@ from app.schemas.sop_studio import (
     SOPVersionCompareResponse,
     SOPVersionResponse,
 )
+from app.services.sop_studio.feedback_service import SOPFeedbackService
 from app.services.sop_studio.service import SOPStudioService
 
 router = APIRouter(prefix="/sop-studio", tags=["SOP Studio"])
@@ -144,7 +149,7 @@ async def get_word_count(
 async def ai_draft_sop(
     document_id: UUID,
     request: SOPDraftRequest | None = None,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_sop_ai_quota),
     db: AsyncSession = Depends(get_db),
 ) -> SOPAIActionResponse:
     """
@@ -161,7 +166,7 @@ async def ai_draft_sop(
 async def ai_rewrite_sop(
     document_id: UUID,
     request: SOPRewriteRequest,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_sop_ai_quota),
     db: AsyncSession = Depends(get_db),
 ) -> SOPAIActionResponse:
     """**AI Rewrite** — improve clarity, tone, or a specific section per instruction."""
@@ -173,7 +178,7 @@ async def ai_rewrite_sop(
 async def grammar_review_sop(
     document_id: UUID,
     request: SOPGrammarRequest,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_sop_ai_quota),
     db: AsyncSession = Depends(get_db),
 ) -> SOPGrammarResponse:
     """**Grammar Review** — rule-based checks with optional LLM polish."""
@@ -185,7 +190,7 @@ async def grammar_review_sop(
 async def tailor_university_sop(
     document_id: UUID,
     request: SOPTailorUniversityRequest,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_sop_ai_quota),
     db: AsyncSession = Depends(get_db),
 ) -> SOPAIActionResponse:
     """**University-specific tailoring** — adapt SOP for a target program."""
@@ -197,7 +202,7 @@ async def tailor_university_sop(
 async def tailor_scholarship_sop(
     document_id: UUID,
     request: SOPTailorScholarshipRequest,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_sop_ai_quota),
     db: AsyncSession = Depends(get_db),
 ) -> SOPAIActionResponse:
     """**Scholarship-specific tailoring** — adapt SOP for a funding application."""
@@ -373,3 +378,50 @@ async def collaboration_heartbeat(
     return await service.collaboration_heartbeat(
         current_user.id, document_id, session_token, cursor_position=cursor_position
     )
+
+
+@router.get("/feedback", response_model=SOPFeedbackOverview)
+async def get_feedback_overview(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=50),
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> SOPFeedbackOverview:
+    """List the user's saved reviews, with their remaining allowance and the input limits."""
+    return await SOPFeedbackService(db).overview(current_user.id, skip=skip, limit=limit)
+
+
+@router.post("/feedback", response_model=SOPFeedbackResponse, status_code=status.HTTP_201_CREATED)
+async def create_feedback(
+    request: SOPFeedbackRequest,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> SOPFeedbackResponse:
+    """
+    **Feedback** on the student's own statement for a target programme.
+
+    Each point quotes the passage it is about. The statement is sent to the AI provider but not
+    saved. Errors: 429 limit reached, 502 unusable answer, 503 AI unavailable, 504 timeout.
+    """
+    return await SOPFeedbackService(db).review(current_user.id, request)
+
+
+@router.get("/feedback/{feedback_id}", response_model=SOPFeedbackResponse)
+async def get_feedback(
+    feedback_id: UUID,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> SOPFeedbackResponse:
+    """Get one saved review."""
+    return await SOPFeedbackService(db).get(current_user.id, feedback_id)
+
+
+@router.delete("/feedback/{feedback_id}", response_model=MessageResponse)
+async def delete_feedback(
+    feedback_id: UUID,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> MessageResponse:
+    """Permanently delete one saved review."""
+    await SOPFeedbackService(db).delete(current_user.id, feedback_id)
+    return MessageResponse(message="Feedback deleted")

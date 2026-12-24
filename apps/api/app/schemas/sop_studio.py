@@ -2,10 +2,19 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints
+
+SOP_FEEDBACK_MIN_WORDS = 50
+SOP_FEEDBACK_MAX_CHARS = 15_000
+
+from app.core.config import settings
+
+_SOP_TEXT_MAX = settings.sop_max_plaintext_chars
 
 
 class SOPDocumentCreate(BaseModel):
@@ -18,7 +27,7 @@ class SOPDocumentCreate(BaseModel):
     program_name: str | None = None
     scholarship_name: str | None = None
     target_word_count: int = Field(default=750, ge=200, le=2000)
-    initial_content: str | None = None
+    initial_content: str | None = Field(default=None, max_length=_SOP_TEXT_MAX)
 
 
 class SOPDocumentUpdate(BaseModel):
@@ -31,44 +40,47 @@ class SOPDocumentUpdate(BaseModel):
 
 
 class SOPAutosaveRequest(BaseModel):
-    content_html: str
-    content_plain: str | None = None
+    content_html: str = Field(max_length=_SOP_TEXT_MAX * 2)
+    content_plain: str | None = Field(default=None, max_length=_SOP_TEXT_MAX)
     cursor_position: int | None = None
 
 
 class SOPDraftRequest(BaseModel):
-    prompt: str | None = None
+    prompt: str | None = Field(default=None, max_length=4000)
     themes: list[str] = Field(default_factory=list)
     tone: str = Field(default="professional")
     target_word_count: int | None = None
 
 
 class SOPRewriteRequest(BaseModel):
-    content_plain: str
-    instruction: str = Field(default="Improve clarity and flow while preserving meaning.")
+    content_plain: str = Field(max_length=_SOP_TEXT_MAX)
+    instruction: str = Field(
+        default="Improve clarity and flow while preserving meaning.",
+        max_length=4000,
+    )
     section: str | None = None
 
 
 class SOPGrammarRequest(BaseModel):
-    content_plain: str
+    content_plain: str = Field(max_length=_SOP_TEXT_MAX)
 
 
 class SOPTailorUniversityRequest(BaseModel):
-    content_plain: str
+    content_plain: str = Field(max_length=_SOP_TEXT_MAX)
     university_name: str
     program_name: str
     highlights: list[str] = Field(default_factory=list)
 
 
 class SOPTailorScholarshipRequest(BaseModel):
-    content_plain: str
+    content_plain: str = Field(max_length=_SOP_TEXT_MAX)
     scholarship_name: str
     provider: str | None = None
     eligibility_notes: str | None = None
 
 
 class SOPScoreRequest(BaseModel):
-    content_plain: str
+    content_plain: str = Field(max_length=_SOP_TEXT_MAX)
 
 
 class SOPCommentCreate(BaseModel):
@@ -209,3 +221,95 @@ class SOPStudioAnalyticsResponse(BaseModel):
     actions_by_type: dict[str, int]
     average_word_count: float
     documents_by_status: dict[str, int]
+
+
+SOPFeedbackCategory = Literal[
+    "clarity", "evidence", "programme_fit", "structure", "cliches", "missing_information"
+]
+
+
+def _strip_control_characters(value: str) -> str:
+    # PostgreSQL rejects NUL, and the rest carry no meaning in an essay.
+    return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", value)
+
+
+def _require_minimum_words(value: str) -> str:
+    if len(value.split()) < SOP_FEEDBACK_MIN_WORDS:
+        raise ValueError(f"Statement must be at least {SOP_FEEDBACK_MIN_WORDS} words")
+    return value
+
+
+_Name = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=2, max_length=200),
+    AfterValidator(_strip_control_characters),
+]
+
+
+class SOPFeedbackRequest(BaseModel):
+    statement: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, max_length=SOP_FEEDBACK_MAX_CHARS),
+        AfterValidator(_strip_control_characters),
+        AfterValidator(_require_minimum_words),
+    ]
+    university_name: _Name
+    program_name: _Name
+    program_details: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, max_length=3000),
+        AfterValidator(_strip_control_characters),
+    ] | None = None
+    document_id: UUID | None = None
+
+
+class SOPFeedbackPoint(BaseModel):
+    category: SOPFeedbackCategory
+    priority: Literal["high", "medium", "low"]
+    quote: str
+    # Too short for a rewritten paragraph, so advice stays advice.
+    issue: str = Field(min_length=1, max_length=500)
+    suggestion: str = Field(min_length=1, max_length=500)
+
+
+class SOPFeedbackSummary(BaseModel):
+    id: UUID
+    document_id: UUID | None
+    university_name: str
+    program_name: str
+    word_count: int
+    point_count: int
+    created_at: datetime
+
+
+class SOPFeedbackResponse(SOPFeedbackSummary):
+    points: list[SOPFeedbackPoint]
+    ai_use_reminder: str
+    provider: str | None = None
+    model: str | None = None
+    privacy_notice: str | None = None
+
+
+class SOPFeedbackUsage(BaseModel):
+    plan: Literal["free"] = "free"
+    daily_limit: int
+    daily_remaining: int
+    daily_resets_at: datetime | None
+    monthly_limit: int
+    monthly_remaining: int
+    monthly_resets_at: datetime | None
+    # Smallest headroom left; handy for simple UI meters.
+    remaining: int
+    limit: int
+
+
+class SOPFeedbackOverview(BaseModel):
+    ai_available: bool
+    ai_use_reminder: str
+    privacy_notice: str | None = None
+    provider: str | None = None
+    model: str | None = None
+    min_words: int
+    max_chars: int
+    usage: SOPFeedbackUsage
+    reviews: list[SOPFeedbackSummary]

@@ -55,23 +55,30 @@ class TestCorsOrigins:
 
 class TestLocalUploadStorage:
     def test_round_trip(self, tmp_path):
+        from uuid import uuid4
+
+        user_id = uuid4()
         storage = LocalUploadStorage(tmp_path)
-        url = storage.save("abc_cv.txt", b"hello")
-        assert url == "/uploads/abc_cv.txt"
-        assert storage.load(url) == b"hello"
+        url = storage.save(user_id, "abc_cv.txt", b"hello")
+        assert url == f"/uploads/{user_id}/abc_cv.txt"
+        assert storage.load(user_id, url) == b"hello"
 
     @pytest.mark.parametrize("name", ["../evil.txt", "sub/evil.txt", "..", ""])
     def test_rejects_names_outside_base_dir(self, tmp_path, name):
+        from uuid import uuid4
+
         storage = LocalUploadStorage(tmp_path / "uploads")
         with pytest.raises(HTTPException):
-            storage.save(name, b"x")
+            storage.save(uuid4(), name, b"x")
         assert not (tmp_path / "evil.txt").exists()
 
     def test_load_refuses_traversal(self, tmp_path):
+        from uuid import uuid4
+
         (tmp_path / "secret.txt").write_bytes(b"secret")
         storage = LocalUploadStorage(tmp_path / "uploads")
-        assert storage.load("/uploads/../secret.txt") is None
-        assert storage.load("https://example.com/x") is None
+        assert storage.load(uuid4(), "/uploads/../secret.txt") is None
+        assert storage.load(uuid4(), "https://example.com/x") is None
 
 
 def _doc_service(doc) -> DocumentIntelligenceService:

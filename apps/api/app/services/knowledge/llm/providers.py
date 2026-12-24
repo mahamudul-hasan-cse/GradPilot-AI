@@ -12,7 +12,9 @@ class LLMProvider(ABC):
     provider_name: str
 
     @abstractmethod
-    async def generate(self, *, system: str, user: str, temperature: float = 0.2) -> str:
+    async def generate(
+        self, *, system: str, user: str, temperature: float = 0.2, use_fallback: bool = True, **kwargs
+    ) -> str:
         pass
 
     @abstractmethod
@@ -35,8 +37,12 @@ class GenerativeLLMProvider(LLMProvider):
     def is_available(self) -> bool:
         return self.service.is_available
 
-    async def generate(self, *, system: str, user: str, temperature: float = 0.2) -> str:
-        return await self.service.generate_text(user, system=system, temperature=temperature)
+    async def generate(
+        self, *, system: str, user: str, temperature: float = 0.2, use_fallback: bool = True, **kwargs
+    ) -> str:
+        if "raise_on_failure" not in kwargs:
+            kwargs.setdefault("use_fallback", use_fallback)
+        return await self.service.generate_text(user, system=system, temperature=temperature, **kwargs)
 
     async def stream(self, *, system: str, user: str, temperature: float = 0.2) -> AsyncIterator[str]:
         async for chunk in self.service.stream_text(user, system=system, temperature=temperature):

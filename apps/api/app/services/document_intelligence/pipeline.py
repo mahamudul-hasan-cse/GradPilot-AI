@@ -13,7 +13,9 @@ from app.services.document_intelligence.classifier import DocumentClassifier
 from app.services.document_intelligence.confidence import ConfidenceScorer
 from app.services.document_intelligence.deduplicator import DuplicateDetector
 from app.services.document_intelligence.extractors import get_extractor
-from app.services.document_intelligence.ocr.providers import get_ocr_provider
+from app.services.document_intelligence.ocr.providers import OCRUnreadableError, get_ocr_provider
+from app.services.document_intelligence.storage import get_upload_storage
+from app.core.config import settings
 from app.services.document_intelligence.twin_sync import TwinSyncService
 from app.services.document_intelligence.types import PipelineResult
 from app.services.document_intelligence.validator import ValidationEngine
@@ -22,11 +24,11 @@ from app.services.document_intelligence.validator import ValidationEngine
 class DocumentPipeline:
     STAGES = ("ocr", "classify", "extract", "validate", "score", "sync")
 
-    def __init__(self, db: AsyncSession, *, ocr_provider: str = "fallback"):
+    def __init__(self, db: AsyncSession, *, ocr_provider: str | None = None):
         self.db = db
         self.doc_repo = DocumentUploadRepository(db)
         self.job_repo = DocumentJobRepository(db)
-        self.ocr = get_ocr_provider(ocr_provider)
+        self.ocr = get_ocr_provider(ocr_provider or settings.document_ocr_provider)
         self.classifier = DocumentClassifier()
         self.validator = ValidationEngine()
         self.scorer = ConfidenceScorer()
@@ -50,7 +52,7 @@ class DocumentPipeline:
             ocr_result = await self.ocr.extract_text(
                 content=content, file_name=doc.file_name, mime_type=doc.mime_type
             )
-            doc.raw_text = ocr_result.raw_text
+            doc.raw_text = ocr_result.raw_text.replace("\x00", "")
 
             job.stage = "classify"
             classification = self.classifier.classify(
@@ -139,9 +141,10 @@ class DocumentPipeline:
         return await self.job_repo.create(job)
 
     async def _load_content(self, doc: DocumentUpload) -> bytes:
-        from app.services.document_intelligence.storage import get_upload_storage
-
-        content = get_upload_storage().load(doc.file_url)
+        content = get_upload_storage().load(doc.user_id, doc.file_url)
         if content is not None:
             return content
-        return doc.file_name.encode("utf-8")
+        raise OCRUnreadableError(
+            "Stored file bytes are missing (common for uploads before durable storage was enabled). "
+            "Re-upload the document."
+        )

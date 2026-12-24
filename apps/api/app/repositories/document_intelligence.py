@@ -32,6 +32,15 @@ class DocumentUploadRepository(BaseRepository[DocumentUpload]):
         )
         return result.scalar_one_or_none()
 
+    async def list_file_urls_for_user(self, user_id: UUID) -> list[str]:
+        result = await self.db.execute(
+            select(DocumentUpload.file_url).where(
+                DocumentUpload.user_id == user_id,
+                DocumentUpload.file_url.is_not(None),
+            )
+        )
+        return [url for (url,) in result.all() if url]
+
     async def get_versions(self, parent_id: UUID, user_id: UUID) -> list[DocumentUpload]:
         result = await self.db.execute(
             select(DocumentUpload)

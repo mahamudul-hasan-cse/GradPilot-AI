@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from app.services.ai.errors import AIServiceError
 from app.services.knowledge.llm.providers import get_llm_provider
+from app.services.ai.safety import is_degraded_ai_response
 
 
 class SOPDraftEngine:
@@ -39,8 +41,17 @@ class SOPDraftEngine:
         user_prompt += "\nOutput only the SOP body text with paragraph breaks."
 
         llm = get_llm_provider()
-        text = await llm.generate(system=self.SYSTEM, user=user_prompt, temperature=0.4)
+        if not llm.is_available:
+            raise AIServiceError("no AI provider configured")
+        text = await llm.generate(
+            system=self.SYSTEM,
+            user=user_prompt,
+            temperature=0.4,
+            raise_on_failure=True,
+        )
         text = text.strip()
+        if is_degraded_ai_response(text):
+            raise AIServiceError("degraded AI fallback response")
         reason = (
             f"Draft generated for {target} emphasizing {theme_str} "
             f"based on your Digital Twin profile and target word count of {target_word_count}."
