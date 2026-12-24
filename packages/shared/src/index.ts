@@ -42,6 +42,10 @@ export type Scholarship = {
   source_url: string | null;
   last_checked_at: string | null;
   deadline_status: string | null;
+  status: "open" | "upcoming" | "not_announced" | "closed";
+  status_label: string;
+  dates_note: string | null;
+  dates_vary_by: string | null;
   degree_level: string | null;
   funding_type: string | null;
   minimum_gpa: string | null;

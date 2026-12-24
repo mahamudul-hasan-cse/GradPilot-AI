@@ -17,7 +17,7 @@ Runs locally with **Python + FastAPI**, **Next.js**, **PostgreSQL**, and **OpenR
 |------|----------------------|
 | **Profile** | Save GPA, IELTS, field of study, goals; get readiness scores |
 | **Universities** | Search the bundled catalog (36 universities in the default seed dataset) |
-| **Scholarships** | Browse the bundled catalog (41 scholarships in the default seed dataset; the landing page and the default list count only open ones) |
+| **Scholarships** | Browse the bundled catalog (open rounds first, then upcoming, then dates not announced; the landing page counts only open ones) |
 | **AI Advisor** | Chat with AI-powered study abroad guidance (OpenRouter or Gemini) |
 | **Planner** | Personalized tasks linked to profile scores |
 | **Timeline** | Visual journey of profile, documents, and application events |

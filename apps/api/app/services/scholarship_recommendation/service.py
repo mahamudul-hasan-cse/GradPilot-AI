@@ -30,6 +30,7 @@ from app.services.scholarship_recommendation.scoring import (
     ScholarshipStudentProfile,
     score_nationality_eligibility,
 )
+from app.services.scholarship_verification import reference_today
 
 
 class ScholarshipRecommendationService:
@@ -61,7 +62,10 @@ class ScholarshipRecommendationService:
         *,
         user_id: UUID | None = None,
     ) -> ScholarshipRecommendationResponse:
-        cache_key = self.cache.build_cache_key(request.model_dump(mode="json"))
+        # Status changes with the date, so a cached answer is only good for the day it was made.
+        cache_key = self.cache.build_cache_key(
+            {**request.model_dump(mode="json"), "as_of": reference_today().isoformat()}
+        )
 
         if request.use_cache:
             cached = await self.cache.get(cache_key)

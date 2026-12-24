@@ -6,8 +6,11 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 from app.services.scholarship_verification import (
     STALE_CHECK_DAYS,
+    ScholarshipStatus,
     compute_is_expired,
     compute_is_stale,
+    scholarship_status,
+    scholarship_status_label,
 )
 
 
@@ -27,6 +30,11 @@ class ScholarshipResponse(BaseModel):
     source_url: str | None = None
     last_checked_at: datetime | None = None
     deadline_status: str | None = None
+    opens_on: date | None = None
+    opens_text: str | None = None
+    dates_vary_by: str | None = None
+    dates_note: str | None = None
+    status_until: date | None = Field(default=None, exclude=True)
     degree_level: str | None = None
     funding_type: str | None = None
     minimum_gpa: Decimal | None = None
@@ -37,6 +45,16 @@ class ScholarshipResponse(BaseModel):
     eligible_majors: list[str] | None = None
     is_active: bool
     created_at: datetime
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def status(self) -> ScholarshipStatus:
+        return scholarship_status(self)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def status_label(self) -> str:
+        return scholarship_status_label(self)
 
     @computed_field  # type: ignore[prop-decorator]
     @property

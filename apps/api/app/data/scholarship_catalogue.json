@@ -1,0 +1,1838 @@
+{
+  "checked_at": "2026-12-24T16:40:00Z",
+  "scholarships": [
+    {
+      "action": "show",
+      "match_title": "Australia Awards Scholarships",
+      "values": {
+        "external_id": "australia-awards",
+        "title": "Australia Awards Scholarships",
+        "provider": "Australian Government",
+        "country": "Australia",
+        "currency": "AUD",
+        "description": "Australian Government awards for full-time postgraduate study in Australia in selected fields.",
+        "eligibility": "Bangladesh is a participating country. You must be a Bangladeshi citizen living in Bangladesh.",
+        "opens_text": "early 2027 (dates not confirmed)",
+        "status_until": "2027-04-30",
+        "dates_note": "Australia Awards says rounds run from 1 February to 30 April each year and that applications reopen in early 2027. The 2027 dates are not on its dates page yet.",
+        "application_url": "https://australiaawardssouthasiamongolia.org/scholarships/",
+        "source_url": "https://australiaawardssouthasiamongolia.org/scholarships/",
+        "deadline_status": "upcoming",
+        "degree_level": "masters",
+        "funding_type": "full"
+      },
+      "evidence": [
+        {
+          "url": "https://australiaawardsbangladesh.org/",
+          "quote": "Applications for Australia Awards Scholarships will reopen in early 2027"
+        },
+        {
+          "url": "https://australiaawardssouthasiamongolia.org/scholarships/",
+          "quote": "Applications for Australia Awards Scholarships open on 1 February and close on 30 April each year."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Japanese Government MEXT Scholarship",
+      "values": {
+        "external_id": "mext-embassy-bangladesh",
+        "title": "Japanese Government MEXT Scholarship",
+        "provider": "Ministry of Education, Japan",
+        "country": "Japan",
+        "currency": "JPY",
+        "description": "Japanese Government scholarship for research students at Japanese universities, by embassy recommendation.",
+        "eligibility": "Bangladeshi citizens apply through the Ministry of Education, Bangladesh, not directly to the embassy. For the 2027 round, applicants had to be born on or after 2 April 1992.",
+        "dates_note": "The 2027 embassy round has closed and the next one is not published. Japanese universities also run their own MEXT route with separate dates.",
+        "application_url": "https://www.bd.emb-japan.go.jp/itpr_ja/00_000706.html",
+        "source_url": "https://www.bd.emb-japan.go.jp/itpr_ja/00_000706.html",
+        "deadline_status": "unannounced",
+        "degree_level": "masters",
+        "funding_type": "full"
+      },
+      "evidence": [
+        {
+          "url": "https://www.bd.emb-japan.go.jp/itpr_ja/00_000706.html",
+          "quote": "Application for the MEXT 2027 Research Students Scholarship (Embassy recommendation) is now closed"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Schwarzman Scholars Program",
+      "values": {
+        "external_id": "schwarzman-scholars",
+        "title": "Schwarzman Scholars Program",
+        "provider": "Schwarzman College, Tsinghua University",
+        "country": "China",
+        "currency": "USD",
+        "description": "Fully funded master's program to develop next-generation global leaders.",
+        "eligibility": "Open to all nationalities. You must be 18 to 28 on 1 August 2028 and hold a first degree by then.",
+        "opens_on": "2027-04-30",
+        "opens_text": "April 2027",
+        "status_until": "2027-08-31",
+        "dates_note": "Applications run from April to September 2027. The exact days are not published.",
+        "application_url": "https://www.schwarzmanscholars.org/admissions/",
+        "source_url": "https://www.schwarzmanscholars.org/admissions/",
+        "deadline_status": "upcoming",
+        "degree_level": "masters",
+        "funding_type": "full",
+        "eligible_nationalities": [
+          "ALL"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://www.schwarzmanscholars.org/admissions/",
+          "quote": "The application window for the class of 2027-2028 is now closed. The U.S. and Global application for the class of 2028-2029 will be open from April 2027 to September 2027."
+        }
+      ]
+    },
+    {
+      "action": "hide",
+      "match_title": "Wellcome Trust PhD Studentships",
+      "external_id": "wellcome-doctoral",
+      "reason": "Discontinued: Wellcome says the scheme is closed.",
+      "source_url": "https://wellcome.org/research-funding/schemes/doctoral-studentships-closed",
+      "evidence": [
+        {
+          "url": "https://wellcome.org/research-funding/schemes/doctoral-studentships-closed",
+          "quote": "This scheme is now closed"
+        },
+        {
+          "url": "https://wellcome.org/research-funding/schemes/doctoral-studentships-closed",
+          "quote": "Doctoral Studentships (Closed)"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Rhodes Scholarship",
+      "values": {
+        "external_id": "rhodes",
+        "title": "Rhodes Scholarship",
+        "provider": "Rhodes Trust / University of Oxford",
+        "country": "United Kingdom",
+        "currency": "GBP",
+        "description": "Not open to Bangladeshi students at the moment. Full postgraduate scholarship at the University of Oxford.",
+        "eligibility": "Bangladeshi citizens cannot currently apply through a Rhodes constituency. Bangladesh has none, and the Global Scholarships that covered such countries are suspended.",
+        "opens_text": "in 2027",
+        "status_until": "2027-12-31",
+        "dates_note": "The Rhodes Trust says applications reopen in 2027 for entry in 2028. No month is given.",
+        "application_url": "https://www.rhodeshouse.ox.ac.uk/scholarships/applications/",
+        "source_url": "https://www.rhodeshouse.ox.ac.uk/scholarships/applications/",
+        "deadline_status": "upcoming",
+        "degree_level": "masters",
+        "funding_type": "full",
+        "eligible_nationalities": [
+          "Australia",
+          "Bermuda",
+          "Canada",
+          "China",
+          "Anguilla",
+          "Antigua and Barbuda",
+          "Bahamas",
+          "Barbados",
+          "Belize",
+          "British Virgin Islands",
+          "Cayman Islands",
+          "Dominica",
+          "Grenada",
+          "Guyana",
+          "Montserrat",
+          "Saint Kitts and Nevis",
+          "Saint Lucia",
+          "Saint Vincent and the Grenadines",
+          "Trinidad and Tobago",
+          "Turks and Caicos Islands",
+          "Uganda",
+          "Tanzania",
+          "Rwanda",
+          "South Sudan",
+          "Burundi",
+          "Germany",
+          "Hong Kong",
+          "India",
+          "Israel",
+          "Jamaica",
+          "Kenya",
+          "Malaysia",
+          "New Zealand",
+          "Pakistan",
+          "Saudi Arabia",
+          "Singapore",
+          "South Africa",
+          "Botswana",
+          "Lesotho",
+          "Malawi",
+          "Namibia",
+          "Eswatini",
+          "Syria",
+          "Jordan",
+          "Lebanon",
+          "Palestine",
+          "United Arab Emirates",
+          "United States",
+          "Benin",
+          "Burkina Faso",
+          "Cabo Verde",
+          "Gambia",
+          "Ghana",
+          "Guinea",
+          "Guinea-Bissau",
+          "Côte d'Ivoire",
+          "Liberia",
+          "Mali",
+          "Mauritania",
+          "Niger",
+          "Nigeria",
+          "Saint Helena",
+          "Senegal",
+          "Sierra Leone",
+          "São Tomé and Principe",
+          "Togo",
+          "Zambia",
+          "Zimbabwe"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://www.rhodeshouse.ox.ac.uk/scholarships/applications/",
+          "quote": "Applications for the Rhodes Scholarship are now closed."
+        },
+        {
+          "url": "https://www.rhodeshouse.ox.ac.uk/scholarships/applications/",
+          "quote": "to be notified when applications reopen in 2027, for entry to University of Oxford in 2028."
+        },
+        {
+          "url": "https://www.rhodeshouse.ox.ac.uk/scholarships/applications/global/",
+          "quote": "the Board of Trustees have decided to suspend the awarding of Global Rhodes Scholarships with immediate effect"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "DAAD Postgraduate Scholarships",
+      "values": {
+        "external_id": "daad-epos",
+        "title": "DAAD Development-Related Postgraduate Courses (EPOS)",
+        "provider": "DAAD (German Academic Exchange Service)",
+        "country": "Germany",
+        "currency": "EUR",
+        "description": "Eligibility for Bangladesh not confirmed. Scholarships for selected development-related master's courses in Germany.",
+        "eligibility": "For graduates from developing countries with at least two years of related work experience. We could not confirm Bangladesh's eligibility while DAAD's site is offline, so check it before you apply.",
+        "opens_on": "2027-01-18",
+        "dates_vary_by": "course",
+        "status_until": "2027-09-30",
+        "dates_note": "DAAD has no single deadline: you apply to each course. Most courses starting in 2027 have closed. DAAD took its sites offline after a cyberattack on 17 December 2026, so its course list and country list could not be checked.",
+        "application_url": "https://www.daad.de/epos",
+        "source_url": "https://www.daad.de/epos",
+        "deadline_status": "upcoming",
+        "degree_level": "masters",
+        "work_experience_required_years": 2
+      },
+      "evidence": [
+        {
+          "url": "https://development-research.org/index.php/studies/ma-in-development-management-madm",
+          "quote": "The call for applications for the 2028-2030 intake of the MADM will open on January 18, 2027."
+        },
+        {
+          "url": "https://development-research.org/index.php/studies/ma-in-development-management-madm",
+          "quote": "30 September 2027 for candidates who wish to apply for a DAAD-EPOS scholarship"
+        },
+        {
+          "url": "https://www.daad-interim.de/de/",
+          "quote": "Bewerbungsfristen, die bis zum 10. Januar auslaufen, werden verlängert."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Knight-Hennessy Scholars Program",
+      "values": {
+        "external_id": "knight-hennessy",
+        "title": "Knight-Hennessy Scholars Program",
+        "provider": "Stanford University",
+        "country": "United States",
+        "currency": "USD",
+        "description": "Highly selective scholarship at Stanford for global leaders pursuing graduate education.",
+        "eligibility": "You apply to this programme and, separately, to a Stanford graduate degree. How recent your first degree must be is set out on the official page.",
+        "opens_on": "2027-06-30",
+        "opens_text": "June 2027",
+        "dates_note": "The closing date is not published yet.",
+        "application_url": "https://knight-hennessy.stanford.edu/admission",
+        "source_url": "https://knight-hennessy.stanford.edu/admission",
+        "deadline_status": "upcoming",
+        "degree_level": "masters",
+        "funding_type": "full"
+      },
+      "evidence": [
+        {
+          "url": "https://knight-hennessy.stanford.edu/admission",
+          "quote": "The KHS application to join the 2027 cohort is now closed. The KHS application to join the 2028 cohort will open in June 2027."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Gates Cambridge Scholarship",
+      "values": {
+        "external_id": "gates-cambridge",
+        "title": "Gates Cambridge Scholarship",
+        "provider": "Gates Cambridge Trust",
+        "country": "United Kingdom",
+        "currency": "GBP",
+        "description": "Full-cost scholarship for outstanding international students at the University of Cambridge.",
+        "eligibility": "Open to citizens of any country outside the UK, for full-time postgraduate study at Cambridge.",
+        "opens_on": "2026-09-11",
+        "dates_vary_by": "course",
+        "status_until": "2027-01-06",
+        "dates_note": "Your course's funding deadline applies. Only courses with a January 2027 funding deadline are still open. Those with a December deadline have closed.",
+        "application_url": "https://www.gatescambridge.org/apply/how-to-apply/",
+        "source_url": "https://www.gatescambridge.org/apply/timeline/",
+        "deadline_status": "open",
+        "degree_level": "phd",
+        "funding_type": "full"
+      },
+      "evidence": [
+        {
+          "url": "https://www.gatescambridge.org/apply/timeline/",
+          "quote": "Applications for entry in the academic year 2027/8 are now open."
+        },
+        {
+          "url": "https://www.gatescambridge.org/apply/timeline/",
+          "quote": "usually either Tuesday 8th December 2026 or Wednesday 6th January 2027"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Melbourne Research Scholarship",
+      "values": {
+        "external_id": "melbourne-research",
+        "title": "Melbourne Research Scholarship",
+        "provider": "University of Melbourne",
+        "country": "Australia",
+        "currency": "AUD",
+        "description": "Full fee offset and a living allowance of AUD 41,100 a year (2027 rate) for research students.",
+        "eligibility": "Domestic and international applicants for a research degree. You need strong grades and research potential.",
+        "dates_vary_by": "faculty",
+        "status_until": "2027-05-15",
+        "dates_note": "There is no separate form. You are considered when you apply for a research degree by your faculty's closing date.",
+        "application_url": "https://scholarships.unimelb.edu.au/awards/graduate-research-scholarships",
+        "source_url": "https://scholarships.unimelb.edu.au/awards/graduate-research-scholarships",
+        "deadline_status": "open",
+        "degree_level": "phd",
+        "funding_type": "full",
+        "eligible_nationalities": [
+          "ALL"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://scholarships.unimelb.edu.au/awards/graduate-research-scholarships",
+          "quote": "Open for automatic consideration"
+        },
+        {
+          "url": "https://study.unimelb.edu.au/find/courses/graduate/doctor-of-philosophy-engineering-and-it/fees/",
+          "quote": "3 Jul-Dec 2027 17 Jan 2027 15 March 2027"
+        }
+      ]
+    },
+    {
+      "action": "hide",
+      "match_title": "Vanier Canada Graduate Scholarships",
+      "external_id": "vanier-canada",
+      "reason": "Discontinued: no longer accepting applications.",
+      "source_url": "https://vanier.gc.ca/en/home-accueil.html",
+      "evidence": [
+        {
+          "url": "https://vanier.gc.ca/en/home-accueil.html",
+          "quote": "We are no longer accepting applications for the Vanier Canada Graduate Scholarships."
+        },
+        {
+          "url": "https://nserc-crsng.canada.ca/en/funding-opportunity/canada-graduate-research-scholarship-doctoral-program",
+          "quote": "Up to 15% of awards will be available to international applicants."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Chevening Scholarships",
+      "values": {
+        "external_id": "chevening",
+        "title": "Chevening Scholarships",
+        "provider": "UK Foreign Commonwealth & Development Office",
+        "country": "United Kingdom",
+        "currency": "GBP",
+        "description": "UK government scholarship for future global leaders covering full tuition, living allowance, and travel.",
+        "eligibility": "Bangladesh is a Chevening country. You need at least 2,800 hours of work after your first degree, roughly two years full time.",
+        "dates_note": "The 2027-28 round has closed. Chevening has not published dates for the next one.",
+        "application_url": "https://www.chevening.org/scholarship/bangladesh/",
+        "source_url": "https://www.chevening.org/scholarship/bangladesh/",
+        "deadline_status": "unannounced",
+        "degree_level": "masters",
+        "funding_type": "full",
+        "work_experience_required_years": 2
+      },
+      "evidence": [
+        {
+          "url": "https://www.chevening.org/scholarship/bangladesh/",
+          "quote": "Applications for 2027-2028 Chevening Scholarships are now closed."
+        },
+        {
+          "url": "https://www.chevening.org/scholarship/bangladesh/",
+          "quote": "Keep an eye on our channels to be the first to know when applications open again"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Amelia Earhart Fellowship",
+      "values": {
+        "external_id": "amelia-earhart",
+        "title": "Amelia Earhart Fellowship",
+        "provider": "Zonta International Foundation",
+        "country": "Multiple",
+        "amount": "12000",
+        "currency": "USD",
+        "description": "Awarded to women pursuing advanced study in aerospace engineering or aerospace science.",
+        "eligibility": "Women of any nationality registered in a full-time PhD in aerospace engineering or space sciences, with one year completed or a relevant master's degree.",
+        "status_until": "2027-08-31",
+        "dates_note": "Zonta asks applicants to check back in August 2027 for details of the next cycle.",
+        "application_url": "https://www.zonta.org/Web/Programs/Education/Amelia_Earhart_Fellowship",
+        "source_url": "https://www.zonta.org/Web/Programs/Education/Amelia_Earhart_Fellowship",
+        "deadline_status": "upcoming",
+        "degree_level": "phd",
+        "funding_type": "partial",
+        "eligible_nationalities": [
+          "ALL"
+        ],
+        "eligible_majors": [
+          "Aerospace Engineering",
+          "Space Sciences"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://www.zonta.org/Web/Programs/Education/Amelia_Earhart_Fellowship",
+          "quote": "The deadline to apply for the 2027 Amelia Earhart Fellowship is now closed. Please revisit in August 2027 for the next application cycle details."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Fulbright Foreign Student Program",
+      "values": {
+        "external_id": "fulbright-bangladesh",
+        "title": "Fulbright Foreign Student Program",
+        "provider": "U.S. Department of State",
+        "country": "United States",
+        "currency": "USD",
+        "description": "Prestigious US government scholarship covering tuition, living expenses, airfare, and health insurance.",
+        "eligibility": "Bangladeshi citizens living in Bangladesh with a four-year bachelor's degree and two years of full-time work. No master's degree from another country. TOEFL 90 or IELTS 7.",
+        "dates_note": "The 2027-28 Bangladesh round has closed. The U.S. Embassy says applications typically run from February to June, but has not published dates for the next round.",
+        "application_url": "https://bd.usembassy.gov/fulbright-foreign-student-program-announcement/",
+        "source_url": "https://bd.usembassy.gov/fulbright-foreign-student-program-announcement/",
+        "deadline_status": "unannounced",
+        "degree_level": "masters",
+        "funding_type": "full",
+        "minimum_ielts": "7.0",
+        "work_experience_required_years": 2
+      },
+      "evidence": [
+        {
+          "url": "https://bd.usembassy.gov/fulbright-foreign-student-program-announcement/",
+          "quote": "Applications are due on Saturday, July 11, 2026, at 11:59 p.m. BST."
+        },
+        {
+          "url": "https://bd.usembassy.gov/programs-for-academics-educators-and-researchers/",
+          "quote": "Typical application period: February through June every year."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "AAUW International Fellowships",
+      "values": {
+        "external_id": "aauw-international",
+        "title": "AAUW International Fellowships",
+        "provider": "American Association of University Women",
+        "country": "United States",
+        "currency": "USD",
+        "description": "Fellowships for women pursuing full-time graduate and postdoctoral study in the USA.",
+        "eligibility": "Women who are not U.S. citizens or permanent residents, in a STEM graduate degree, with a GPA of at least 3.5. You must already be admitted or enrolled when you apply.",
+        "dates_note": "The 2027-28 round has closed. AAUW has not published dates for the next one.",
+        "application_url": "https://www.aauw.org/resources/programs/fellowships-grants/aauw-international-fellowships/",
+        "source_url": "https://www.aauw.org/resources/programs/fellowships-grants/aauw-international-fellowships/",
+        "deadline_status": "unannounced",
+        "degree_level": "phd",
+        "minimum_gpa": "3.50"
+      },
+      "evidence": [
+        {
+          "url": "https://www.aauw.org/resources/programs/fellowships-grants/aauw-international-fellowships/",
+          "quote": "Applications have closed for the 2027-28 academic year."
+        },
+        {
+          "url": "https://www.aauw.org/resources/programs/fellowships-grants/aauw-international-fellowships/",
+          "quote": "the degree must be in one of the STEM disciplines"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Commonwealth Scholarship",
+      "values": {
+        "external_id": "commonwealth-csc",
+        "title": "Commonwealth Master's, PhD and Shared Scholarships",
+        "provider": "Commonwealth Scholarship Commission",
+        "country": "United Kingdom",
+        "currency": "GBP",
+        "description": "Funded by UK government for students from Commonwealth countries.",
+        "eligibility": "Bangladesh is an eligible country. You need at least an upper second-class first degree, or a lower second with a relevant master's.",
+        "dates_note": "The 2027/28 rounds have closed. The Commission has not published dates for the next one.",
+        "application_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
+        "source_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
+        "deadline_status": "unannounced",
+        "degree_level": "masters",
+        "funding_type": "full",
+        "eligible_nationalities": [
+          "Bangladesh",
+          "Belize",
+          "Botswana",
+          "Dominica",
+          "Eswatini",
+          "Fiji",
+          "Gabon",
+          "The Gambia",
+          "Ghana",
+          "Grenada",
+          "Guyana",
+          "India",
+          "Jamaica",
+          "Kenya",
+          "Kiribati",
+          "Lesotho",
+          "Malawi",
+          "Malaysia",
+          "Maldives",
+          "Mauritius",
+          "Montserrat",
+          "Mozambique",
+          "Namibia",
+          "Nauru",
+          "Nigeria",
+          "Pakistan",
+          "Papua New Guinea",
+          "Rwanda",
+          "Saint Helena",
+          "Saint Lucia",
+          "Saint Vincent and The Grenadines",
+          "Samoa",
+          "Sierra Leone",
+          "Solomon Islands",
+          "South Africa",
+          "Sri Lanka",
+          "Tanzania",
+          "Togo",
+          "Tonga",
+          "Tuvalu",
+          "Uganda",
+          "Vanuatu",
+          "Zambia"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
+          "quote": "Applications for Commonwealth Master’s Scholarships for the 2027/28 academic year are now"
+        },
+        {
+          "url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/",
+          "quote": "The closing date for applications was 16:00 GMT on Thursday 10 December 2026."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "ETH Zurich Excellence Masters Scholarship",
+      "values": {
+        "external_id": "eth-esop",
+        "title": "ETH Zurich Excellence Scholarship (ESOP)",
+        "provider": "ETH Zurich",
+        "country": "Switzerland",
+        "currency": "CHF",
+        "description": "Covers study and living costs plus a tuition waiver for ETH master's students: CHF 13,500 a semester from autumn 2027.",
+        "eligibility": "For master's applicants with an excellent bachelor's degree. You cannot already hold or be enrolled in a master's degree.",
+        "dates_note": "The window for autumn 2027 closed on 30 November 2026. No later window is published.",
+        "application_url": "https://ethz.ch/students/en/studies/financial/scholarships/excellencescholarship.html",
+        "source_url": "https://ethz.ch/students/en/studies/financial/scholarships/excellencescholarship.html",
+        "deadline_status": "unannounced",
+        "degree_level": "masters",
+        "funding_type": "full",
+        "eligible_nationalities": [
+          "ALL"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://ethz.ch/students/en/studies/financial/scholarships/excellencescholarship.html",
+          "quote": "The next application window is open Nov, 1 - Nov, 30 2026"
+        }
+      ]
+    },
+    {
+      "action": "hide",
+      "match_title": "MIT Presidential Graduate Fellowship",
+      "external_id": "mit-presidential",
+      "reason": "Students cannot apply: MIT departments nominate.",
+      "source_url": "https://oge.mit.edu/fellowships/presidential-graduate-fellowship-program/",
+      "evidence": [
+        {
+          "url": "https://oge.mit.edu/fellowships/presidential-graduate-fellowship-program/",
+          "quote": "Students cannot apply directly for these fellowships."
+        },
+        {
+          "url": "https://meche.mit.edu/education/prospective-students/graduate/apply",
+          "quote": "The deadline for submitting completed applications is December 1, 2026."
+        }
+      ]
+    },
+    {
+      "action": "hide",
+      "match_title": "Berkeley Fellowship for Graduate Study",
+      "external_id": "berkeley-fellowship",
+      "reason": "Students cannot apply: Berkeley departments nominate.",
+      "source_url": "https://grad.berkeley.edu/financial/options-for-financial-support/doctoral-funding-packages/",
+      "evidence": [
+        {
+          "url": "https://grad.berkeley.edu/financial/options-for-financial-support/doctoral-funding-packages/",
+          "quote": "a separate fellowship application is not required"
+        },
+        {
+          "url": "https://eecs.berkeley.edu/academics/graduate/research-programs/admissions/",
+          "quote": "The deadline to apply is December 1, 2026, at 8:59 pm PST."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Erasmus Mundus Joint Master Degrees",
+      "values": {
+        "external_id": "erasmus-mundus",
+        "title": "Erasmus Mundus Joint Masters",
+        "provider": "European Commission",
+        "country": "Europe (Multiple)",
+        "currency": "EUR",
+        "description": "EU-funded scholarships for international students pursuing joint master degrees at multiple European universities.",
+        "eligibility": "Open to students from all over the world. You apply directly to the programme you choose.",
+        "dates_vary_by": "programme",
+        "status_until": "2027-02-19",
+        "dates_note": "Each joint programme sets its own scholarship deadline. Find yours in the official catalogue and check it there.",
+        "application_url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
+        "source_url": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "full",
+        "eligible_nationalities": [
+          "ALL"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters",
+          "quote": "Students apply directly to the institution running their chosen programme."
+        },
+        {
+          "url": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters",
+          "quote": "Students from all over the world are welcome."
+        },
+        {
+          "url": "https://maiamaster.org/admission/",
+          "quote": "APPLICATIONS NOW OPEN!"
+        },
+        {
+          "url": "https://maiamaster.org/admission/",
+          "quote": "Application deadline: 19 February"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "NUS Research Scholarship",
+      "values": {
+        "external_id": "nus-research",
+        "title": "NUS Research Scholarship",
+        "provider": "National University of Singapore",
+        "country": "Singapore",
+        "currency": "SGD",
+        "description": "Full tuition and a monthly stipend of SGD 3,000 for international PhD students.",
+        "eligibility": "Open to all nationalities for PhD and research master's study. You need at least a second-class upper degree or equivalent.",
+        "dates_vary_by": "faculty",
+        "status_until": "2027-01-15",
+        "dates_note": "Deadlines are set by faculty and some have already closed. Apply through NUS graduate admissions and select the scholarship.",
+        "application_url": "https://nusgs.nus.edu.sg/scholarships/nus-research-scholarship/",
+        "source_url": "https://nusgs.nus.edu.sg/scholarships/nus-research-scholarship/",
+        "deadline_status": "open",
+        "degree_level": "phd",
+        "funding_type": "full",
+        "eligible_nationalities": [
+          "ALL"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://nusgs.nus.edu.sg/scholarships/nus-research-scholarship/",
+          "quote": "Please refer to faculty websites for respective application deadlines"
+        },
+        {
+          "url": "https://cde.nus.edu.sg/graduate/graduate-programmes-by-research/how-to-apply/",
+          "quote": "the application portal for international students will close on 15 January 2027"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Clarendon Fund Scholarships",
+      "values": {
+        "external_id": "clarendon",
+        "title": "Clarendon Fund Scholarships",
+        "provider": "University of Oxford",
+        "country": "United Kingdom",
+        "currency": "GBP",
+        "description": "Full scholarships for outstanding graduate students at Oxford.",
+        "eligibility": "Open to all nationalities and subjects, for new Oxford master's and DPhil applicants.",
+        "dates_vary_by": "course",
+        "status_until": "2027-01-31",
+        "dates_note": "There is no separate form. You are considered if you apply by your course's December or January deadline. Only courses with a January 2027 deadline are still open.",
+        "application_url": "https://www.ox.ac.uk/admissions/graduate/courses/courses-a-z-listing",
+        "source_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants",
+        "deadline_status": "open",
+        "degree_level": "phd",
+        "funding_type": "full",
+        "eligible_nationalities": [
+          "ALL"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants",
+          "quote": "You must apply by the December or January admissions deadline, whichever is relevant to your course in order to be considered."
+        },
+        {
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-atmospheric-oceanic-and-planetary-physics",
+          "quote": "12:00 midday UK time on Wednesday 6 January 2027"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "UCL Graduate Research Scholarship",
+      "values": {
+        "external_id": "ucl-research-excellence",
+        "title": "UCL Research Excellence Scholarship",
+        "provider": "University College London",
+        "country": "United Kingdom",
+        "currency": "GBP",
+        "description": "Full fees and a stipend for up to 40 new research students. The 2026/27 stipend is GBP 23,805.",
+        "eligibility": "Applicants from any country starting an MPhil, PhD or EngD at UCL on or after 1 October 2027. At least a 2:1 undergraduate degree.",
+        "deadline": "2027-01-08",
+        "dates_note": "Some departments close earlier, so check with yours.",
+        "application_url": "https://www.ucl.ac.uk/scholarships/research-excellence-scholarship",
+        "source_url": "https://www.ucl.ac.uk/scholarships/research-excellence-scholarship",
+        "deadline_status": "open",
+        "degree_level": "phd",
+        "funding_type": "full",
+        "eligible_nationalities": [
+          "ALL"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://www.ucl.ac.uk/scholarships/research-excellence-scholarship",
+          "quote": "up to 40 fully funded UCL Research Excellence Scholarships (UCL-RES) are available to exceptional applicants from any country"
+        },
+        {
+          "url": "https://www.ucl.ac.uk/scholarships/research-excellence-scholarship",
+          "quote": "Friday, 8th January 2027"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "MasterCard Foundation Scholars Program",
+      "values": {
+        "external_id": "mastercard-foundation",
+        "title": "Mastercard Foundation Scholars Program",
+        "provider": "MasterCard Foundation",
+        "country": "Multiple",
+        "currency": "USD",
+        "description": "Not open to Bangladeshi students. Scholarships for young Africans at partner universities.",
+        "eligibility": "Bangladeshi students cannot apply. The programme is for applicants from African countries.",
+        "dates_vary_by": "partner university",
+        "status_until": "2027-01-31",
+        "dates_note": "Each partner university runs its own selection and sets its own deadline. Many have already closed.",
+        "application_url": "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/",
+        "source_url": "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "full",
+        "eligible_nationalities": [
+          "Africa"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/",
+          "quote": "Each partner in the Mastercard Foundation Scholars Program sets their own deadline."
+        },
+        {
+          "url": "https://www.mastercardfoundation.fund.cam.ac.uk/apply/eligibility",
+          "quote": "Be from, and live in, an African country."
+        },
+        {
+          "url": "https://www.mastercardfoundation.fund.cam.ac.uk/apply/application-process-timeline",
+          "quote": "Depending on your course – either early December or early January"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "ADB-Japan Scholarship Program",
+      "values": {
+        "external_id": "adb-jsp",
+        "title": "ADB-Japan Scholarship Program",
+        "provider": "Asian Development Bank / Japan",
+        "country": "Japan and Asia-Pacific",
+        "currency": "USD",
+        "description": "Full scholarships for citizens of ADB developing member countries to study in Japan.",
+        "eligibility": "Bangladesh is an eligible ADB member country. Age 35 or under, with at least two years of full-time work after your degree.",
+        "dates_vary_by": "university",
+        "dates_note": "ADB lists only the usual month for each partner university. Confirm the date with the university before you apply.",
+        "application_url": "https://www.adb.org/work-with-us/careers/japan-scholarship-program/institutions",
+        "source_url": "https://www.adb.org/work-with-us/careers/japan-scholarship-program/institutions",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "full",
+        "work_experience_required_years": 2
+      },
+      "evidence": [
+        {
+          "url": "https://www.adb.org/work-with-us/careers/japan-scholarship-program/institutions",
+          "quote": "Indicated deadline of application for each partner university is applicable all year round, kindly check the applicable academic year/intake with the university where you wish to apply for details."
+        },
+        {
+          "url": "https://www.adb.org/work-with-us/careers/japan-scholarship-program",
+          "quote": "Have at least two (2) years of full-time professional working experience"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Swedish Institute Scholarships",
+      "values": {
+        "external_id": "si-global-professionals",
+        "title": "Swedish Institute Scholarships for Global Professionals",
+        "provider": "Swedish Institute",
+        "country": "Sweden",
+        "currency": "SEK",
+        "description": "Full tuition, SEK 12,000 a month, insurance and a SEK 15,000 travel grant.",
+        "eligibility": "Bangladesh is an eligible country. You need 3,000 hours of work experience before February 2027 and proof of leadership.",
+        "deadline": "2027-02-24",
+        "opens_on": "2027-02-08",
+        "dates_note": "Apply for the master's programme at University Admissions by 15 January 2027 first.",
+        "application_url": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
+        "source_url": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
+        "deadline_status": "upcoming",
+        "degree_level": "masters",
+        "funding_type": "full",
+        "work_experience_required_years": 2,
+        "eligible_nationalities": [
+          "Armenia",
+          "Azerbaijan",
+          "Bangladesh",
+          "Belarus",
+          "Bolivia",
+          "Brazil",
+          "Colombia",
+          "Ecuador",
+          "Egypt",
+          "Ethiopia",
+          "Georgia",
+          "Guatemala",
+          "Indonesia",
+          "Iraq",
+          "Jordan",
+          "Kenya",
+          "Liberia",
+          "Malaysia",
+          "Mexico",
+          "Moldova",
+          "Morocco",
+          "Nigeria",
+          "Peru",
+          "Philippines",
+          "Rwanda",
+          "Senegal",
+          "South Africa",
+          "Tanzania",
+          "Thailand",
+          "Uganda",
+          "Ukraine",
+          "Uzbekistan",
+          "Vietnam",
+          "Zambia"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
+          "quote": "Submit your SI Scholarship application here between 8-24 February 2027."
+        },
+        {
+          "url": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
+          "quote": "must have at least 3,000 hours of work experience prior to February 2027"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Ontario Graduate Scholarship",
+      "values": {
+        "external_id": "ontario-graduate",
+        "title": "Ontario Graduate Scholarship",
+        "provider": "Ontario Provincial Government",
+        "country": "Canada",
+        "currency": "CAD",
+        "description": "Merit-based scholarships for graduate students at Ontario universities.",
+        "eligibility": "International students compete for a small number of awards. Some universities, including Toronto, require a valid Canadian study permit by the deadline, so most applicants still in Bangladesh cannot use it.",
+        "dates_vary_by": "university",
+        "status_until": "2027-03-12",
+        "dates_note": "Each Ontario university runs its own competition and deadline.",
+        "application_url": "https://osap.gov.on.ca/OSAPPortal/en/A-ZListofAid/PRDR019245.html",
+        "source_url": "https://osap.gov.on.ca/OSAPPortal/en/A-ZListofAid/PRDR019245.html",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "partial"
+      },
+      "evidence": [
+        {
+          "url": "https://osap.gov.on.ca/OSAPPortal/en/A-ZListofAid/PRDR019245.html",
+          "quote": "Application, document and review details for this scholarship vary by school."
+        },
+        {
+          "url": "https://grad.uwo.ca/funding/scholarships-and-awards/ogs.cfm",
+          "quote": "Application Deadline January 29, 2027"
+        },
+        {
+          "url": "https://www.sgs.utoronto.ca/awards/ontario-graduate-scholarship/",
+          "quote": "valid study permits must be effective as of the graduate units’ OGS international application deadline"
+        }
+      ]
+    },
+    {
+      "action": "hide",
+      "match_title": "Orange Knowledge Programme",
+      "external_id": "orange-knowledge",
+      "reason": "Discontinued: the programme ended in 2024.",
+      "source_url": "https://www.studyinnl.org/finances/scholarships",
+      "evidence": [
+        {
+          "url": "https://www.studyinnl.org/finances/scholarships",
+          "quote": "In 2024, the Orange Knowledge Programme ended. That means that there are no new application rounds for this programme."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Turkish Government Scholarship",
+      "values": {
+        "external_id": "turkiye-scholarships",
+        "title": "Türkiye Scholarships",
+        "provider": "Republic of Turkey",
+        "country": "Turkey",
+        "currency": "USD",
+        "description": "Full scholarships including tuition, accommodation, and monthly stipend.",
+        "eligibility": "Open to international students. Age and grade limits depend on the level of study.",
+        "opens_text": "10 January each year (2027 not confirmed)",
+        "status_until": "2027-02-20",
+        "dates_note": "Türkiye Scholarships says applications run from 10 January to 20 February every year. It has not posted the 2027 notice for the general programme yet.",
+        "application_url": "https://www.turkiyeburslari.gov.tr/",
+        "source_url": "https://www.turkiyeburslari.gov.tr/fulltimeprograms",
+        "deadline_status": "upcoming",
+        "degree_level": "masters",
+        "funding_type": "full"
+      },
+      "evidence": [
+        {
+          "url": "https://www.turkiyeburslari.gov.tr/fulltimeprograms",
+          "quote": "between 10 January and 20 February, which is the application period every year"
+        },
+        {
+          "url": "https://turkiyeburslari.gov.tr/announcements/ytb-islamic-development-bank-isdb-joint-scholarship-program-2027-applicaiton-period-128",
+          "quote": "Application Dates: 10 January – 20 February 2027"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "British Council GREAT Scholarship",
+      "values": {
+        "external_id": "british-council-great",
+        "title": "British Council GREAT Scholarship",
+        "provider": "British Council / UK Government",
+        "country": "United Kingdom",
+        "amount": "10000",
+        "currency": "GBP",
+        "description": "At least GBP 10,000 off tuition for a one-year taught master's in the UK.",
+        "eligibility": "Bangladesh is an eligible country. You must hold a Bangladeshi passport and live in Bangladesh.",
+        "dates_vary_by": "university",
+        "status_until": "2027-05-28",
+        "dates_note": "For Bangladesh in 2027-28: Cranfield, Glasgow, Hull, Leicester, Nottingham, Reading and Surrey. Each sets its own deadline and asks for an offer or application first.",
+        "application_url": "https://study-uk.britishcouncil.org/scholarships-funding/great-scholarships/bangladesh",
+        "source_url": "https://study-uk.britishcouncil.org/scholarships-funding/great-scholarships/bangladesh",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "partial",
+        "eligible_nationalities": [
+          "Bangladesh",
+          "China",
+          "Egypt",
+          "Germany",
+          "Ghana",
+          "Greece",
+          "India",
+          "Indonesia",
+          "Italy",
+          "Kenya",
+          "Malaysia",
+          "Mexico",
+          "Nigeria",
+          "Pakistan",
+          "Spain",
+          "Thailand",
+          "Turkey",
+          "USA",
+          "Vietnam"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://study-uk.britishcouncil.org/scholarships-funding/great-scholarships/bangladesh",
+          "quote": "For the 2027-28 academic year, postgraduate scholarships are available to students from Bangladesh at the following institutions."
+        },
+        {
+          "url": "https://www.nottingham.ac.uk/pgstudy/funding/great-scholarships",
+          "quote": "Applications will close at 17:00 GMT on Wednesday, 21 April 2027."
+        },
+        {
+          "url": "https://www.gla.ac.uk/scholarships/greatscholarships2027/",
+          "quote": "Closing date of this scholarship is 30th April 2027, 11:45AM UK time."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Holland Scholarship",
+      "values": {
+        "external_id": "nl-scholarship",
+        "title": "NL Scholarship (formerly Holland Scholarship)",
+        "provider": "Netherlands Ministry of Education",
+        "country": "Netherlands",
+        "amount": "5000",
+        "currency": "EUR",
+        "description": "EUR 5,000 in the first year of study. It does not cover full tuition.",
+        "eligibility": "For students from outside the EEA starting a bachelor's or master's at a participating Dutch university.",
+        "dates_vary_by": "university",
+        "dates_note": "Participating universities change every year and each sets its own deadline.",
+        "application_url": "https://www.studyinnl.org/finances/nl-scholarship",
+        "source_url": "https://www.studyinnl.org/finances/nl-scholarship",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "partial"
+      },
+      "evidence": [
+        {
+          "url": "https://www.studyinnl.org/finances/nl-scholarship",
+          "quote": "The application period for the 2027-2028 academic year is currently open."
+        },
+        {
+          "url": "https://www.studyinnl.org/finances/nl-scholarship",
+          "quote": "Check the institution's website for the specific deadlines for the 2027-2028 application rounds."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Nottingham Developing Solutions Scholarships",
+      "values": {
+        "external_id": "nottingham-developing-solutions",
+        "title": "Nottingham Developing Solutions Scholarships",
+        "provider": "University of Nottingham",
+        "country": "United Kingdom",
+        "currency": "GBP",
+        "description": "50% or 100% of tuition for a full-time master's starting in September 2027.",
+        "eligibility": "Bangladesh is an eligible country. You cannot already hold a degree from outside your home country, with some exceptions.",
+        "deadline": "2027-04-14",
+        "dates_note": "You need an offer for the master's before you can apply.",
+        "application_url": "https://www.nottingham.ac.uk/pgstudy/funding/developing-solutions-masters-scholarship",
+        "source_url": "https://www.nottingham.ac.uk/pgstudy/funding/developing-solutions-masters-scholarship",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "partial"
+      },
+      "evidence": [
+        {
+          "url": "https://www.nottingham.ac.uk/pgstudy/funding/developing-solutions-masters-scholarship",
+          "quote": "Application deadline: Wednesday 14 April 2027"
+        },
+        {
+          "url": "https://www.nottingham.ac.uk/pgstudy/funding/developing-solutions-masters-scholarship",
+          "quote": "Antigua and Barbuda, Bangladesh, Barbados"
+        }
+      ]
+    },
+    {
+      "action": "hide",
+      "match_title": "Korean Government Scholarship (KGSP)",
+      "external_id": "kgsp",
+      "reason": "Duplicate: KGSP is the old name of GKS.",
+      "merge_into": "gks-graduate",
+      "source_url": "https://www.studyinkorea.go.kr/ko/plan/scholarship.do",
+      "evidence": [
+        {
+          "url": "https://www.studyinkorea.go.kr/ko/plan/scholarship.do",
+          "quote": "Announcement NIIED Application Period : February"
+        },
+        {
+          "url": "https://www.mofa.go.kr/bd-en/brd/m_2124/view.do?seq=760090",
+          "quote": "8AM, 12 February (Thu) - 3PM, 25 February (Wed), 2026"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Heinrich Böll Foundation Scholarships",
+      "values": {
+        "external_id": "heinrich-boell",
+        "title": "Heinrich Böll Foundation Scholarships",
+        "provider": "Heinrich Böll Foundation",
+        "country": "Germany",
+        "currency": "EUR",
+        "description": "Scholarships for politically engaged students with excellent academics.",
+        "eligibility": "For students starting a master's or PhD in Germany. Priority goes to applicants from developing countries who do not yet live in Germany.",
+        "deadline": "2027-03-01",
+        "opens_on": "2027-01-15",
+        "dates_note": "A second 2027 round is planned for 15 July to 1 September.",
+        "application_url": "https://www.boell.de/en/scholarships",
+        "source_url": "https://www.boell.de/en/scholarships",
+        "deadline_status": "upcoming",
+        "degree_level": "masters"
+      },
+      "evidence": [
+        {
+          "url": "https://www.boell.de/en/scholarships",
+          "quote": "The online application portal opens on January 15, 2027, and closes on March 1, 2027."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Global Korea Scholarship (GKS)",
+      "values": {
+        "external_id": "gks-graduate",
+        "title": "Global Korea Scholarship (GKS) for Graduate Degrees",
+        "provider": "National Institute for International Education, South Korea",
+        "country": "South Korea",
+        "currency": "USD",
+        "description": "Fully funded scholarship for international graduate students in South Korea.",
+        "eligibility": "Under 40, with grades of at least 80%. You and your parents must not be Korean citizens. Bangladesh had places in the 2026 round.",
+        "dates_note": "The 2027 graduate notice is not published. Study in Korea shows February as the usual month. This scholarship used to be called KGSP.",
+        "application_url": "https://www.studyinkorea.go.kr/",
+        "source_url": "https://www.studyinkorea.go.kr/ko/plan/scholarship.do",
+        "deadline_status": "unannounced",
+        "degree_level": "masters",
+        "funding_type": "full"
+      },
+      "evidence": [
+        {
+          "url": "https://www.studyinkorea.go.kr/ko/plan/scholarship.do",
+          "quote": "Announcement NIIED Application Period : February"
+        },
+        {
+          "url": "https://www.mofa.go.kr/bd-en/brd/m_2124/view.do?seq=760090",
+          "quote": "8AM, 12 February (Thu) - 3PM, 25 February (Wed), 2026"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Manaaki New Zealand Scholarships",
+      "values": {
+        "external_id": "manaaki-nz",
+        "title": "Manaaki New Zealand Scholarships",
+        "provider": "New Zealand Government",
+        "country": "New Zealand",
+        "currency": "NZD",
+        "description": "Not open to Bangladeshi students. New Zealand Government scholarships for eligible Pacific and Asian countries.",
+        "eligibility": "Bangladeshi students cannot apply. Bangladesh is not on the list of eligible countries.",
+        "deadline": "2027-03-31",
+        "opens_on": "2027-03-01",
+        "application_url": "https://www.nzscholarships.govt.nz/international-tertiary-students/",
+        "source_url": "https://www.nzscholarships.govt.nz/international-tertiary-students/",
+        "deadline_status": "upcoming",
+        "degree_level": "masters",
+        "funding_type": "full",
+        "eligible_nationalities": [
+          "Cambodia",
+          "Indonesia",
+          "Lao PDR",
+          "Malaysia",
+          "Nepal",
+          "Philippines",
+          "Thailand",
+          "Timor-Leste",
+          "Viet Nam",
+          "Vietnam",
+          "Fiji",
+          "New Caledonia",
+          "French Polynesia",
+          "Wallis and Futuna",
+          "Kiribati",
+          "Nauru",
+          "Niue",
+          "Federated States of Micronesia",
+          "Palau",
+          "Marshall Islands",
+          "Papua New Guinea",
+          "Samoa",
+          "Solomon Islands",
+          "Tonga",
+          "Tuvalu",
+          "Vanuatu"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://www.nzscholarships.govt.nz/international-tertiary-students/",
+          "quote": "The application portal for the 2027 Manaaki New Zealand Scholarships tertiary intake will open on 1 March 2027 and close on 31 March 2027."
+        },
+        {
+          "url": "https://www.nzscholarships.govt.nz/check-eligible-countries/",
+          "quote": "Cambodia, Indonesia, Lao PDR, Malaysia, Nepal, Philippines, Thailand, Timor-Leste, Viet Nam"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Aga Khan Foundation International Scholarship",
+      "values": {
+        "external_id": "aga-khan-isp",
+        "title": "Aga Khan Foundation International Scholarship",
+        "provider": "Aga Khan Foundation",
+        "country": "Multiple",
+        "currency": "USD",
+        "description": "Half grant and half loan: you repay 50% of the award.",
+        "eligibility": "Available in Bangladesh for students with no other way to fund their studies. Preference for applicants under 30.",
+        "opens_text": "early 2027 (dates not published)",
+        "status_until": "2027-03-31",
+        "dates_note": "The foundation says the next cycle will open in early 2027.",
+        "application_url": "https://the.akdn/en/what-we-do/developing-human-capacity/education/international-scholarships",
+        "source_url": "https://the.akdn/en/what-we-do/developing-human-capacity/education/international-scholarships",
+        "deadline_status": "upcoming",
+        "degree_level": "masters",
+        "funding_type": "partial"
+      },
+      "evidence": [
+        {
+          "url": "https://the.akdn/en/what-we-do/developing-human-capacity/education/international-scholarships",
+          "quote": "The 2026-2027 application cycle is now closed. The next cycle will open in early 2027."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Chinese Government Scholarship",
+      "values": {
+        "external_id": "cgs-type-a-bangladesh",
+        "title": "Chinese Government Scholarship (Type A, Bangladesh)",
+        "provider": "China Scholarship Council / Embassy of China in Dhaka",
+        "country": "China",
+        "currency": "CNY",
+        "description": "Full scholarships for international students at Chinese universities.",
+        "eligibility": "Bangladeshi applicants apply through the embassy route for bachelor's, master's, doctoral or scholar programmes.",
+        "deadline": "2027-01-10",
+        "dates_note": "This is the Embassy of China in Dhaka round. Chinese universities also run their own route with separate dates.",
+        "application_url": "https://www.campuschina.org/",
+        "source_url": "https://bd.china-embassy.gov.cn/eng/sgxx/202611/t20261116_12059839.htm",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "full"
+      },
+      "evidence": [
+        {
+          "url": "https://bd.china-embassy.gov.cn/eng/sgxx/202611/t20261116_12059839.htm",
+          "quote": "Now the CGS 2027/2028 (Type A) is open for outstanding Bangladeshi applicants"
+        },
+        {
+          "url": "https://bd.china-embassy.gov.cn/eng/sgxx/202611/t20261116_12059839.htm",
+          "quote": "on or before 10 January, 2027"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Edinburgh Global Scholarship",
+      "values": {
+        "external_id": "edinburgh-global",
+        "title": "Edinburgh Global Scholarship",
+        "provider": "University of Edinburgh",
+        "country": "United Kingdom",
+        "currency": "GBP",
+        "description": "Not confirmed and possibly withdrawn. Award for international students at the University of Edinburgh.",
+        "eligibility": "Not confirmed. The university no longer shows eligibility rules for this award.",
+        "dates_note": "We could not find this award in the university's current lists and its old page is gone. It may have been withdrawn. Check with Edinburgh before planning around it.",
+        "application_url": "https://registryservices.ed.ac.uk/student-funding/postgraduate/e-learning",
+        "source_url": "https://registryservices.ed.ac.uk/student-funding/postgraduate/e-learning",
+        "deadline_status": "unannounced",
+        "degree_level": "masters"
+      },
+      "evidence": [
+        {
+          "url": "https://registryservices.ed.ac.uk/student-funding/postgraduate/e-learning",
+          "quote": "The University offers several scholarships specifically for online, part-time postgraduate programmes."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Singapore International Graduate Award (SINGA)",
+      "values": {
+        "external_id": "singa",
+        "title": "Singapore International Graduate Award (SINGA)",
+        "provider": "A*STAR, Singapore",
+        "country": "Singapore",
+        "currency": "SGD",
+        "description": "Current round not confirmed. Full PhD scholarships for international students at Singapore research institutions.",
+        "eligibility": "For international students seeking a PhD in science or engineering in Singapore. Current rules are not confirmed.",
+        "dates_note": "A*STAR's page for this award is unavailable, so we could not confirm whether a round is open. Ask A*STAR before you apply.",
+        "application_url": "https://www.a-star.edu.sg/scholarships",
+        "source_url": "https://www.a-star.edu.sg/scholarships/international-awards",
+        "deadline_status": "unannounced",
+        "degree_level": "phd",
+        "funding_type": "full"
+      },
+      "evidence": [
+        {
+          "url": "https://www.a-star.edu.sg/scholarships/international-awards",
+          "quote": "The A*STAR Research Attachment Programme (ARAP) enables PhD students from overseas universities"
+        }
+      ]
+    },
+    {
+      "action": "hide",
+      "match_title": "Endeavour Leadership Program",
+      "external_id": "endeavour-leadership",
+      "reason": "Discontinued: no further rounds.",
+      "source_url": "https://vietnam.embassy.gov.au/hnoi/News190410.html",
+      "evidence": [
+        {
+          "url": "https://vietnam.embassy.gov.au/hnoi/News190410.html",
+          "quote": "There will be no further rounds of the Endeavour Leadership Program (ELP)"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "match_title": "Humboldt Research Fellowship",
+      "values": {
+        "external_id": "humboldt-research",
+        "title": "Humboldt Research Fellowship",
+        "provider": "Alexander von Humboldt Foundation",
+        "country": "Germany",
+        "currency": "EUR",
+        "description": "Fellowship for postdocs (EUR 3,000 a month) and experienced researchers (EUR 3,600 a month) to work in Germany.",
+        "eligibility": "For researchers who already hold a doctorate. PhD and master's students cannot apply.",
+        "opens_on": "2027-03-15",
+        "status_until": "2027-03-16",
+        "dates_note": "There is no fixed deadline. Each call closes at 800 applications, and the November 2026 call filled in less than a day.",
+        "application_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",
+        "source_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",
+        "deadline_status": "upcoming",
+        "degree_level": "postdoc",
+        "eligible_nationalities": [
+          "ALL"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",
+          "quote": "We have received the maximum number of applications for the November 2026 call. Therefore, unfortunately, no new applications can be created at present. The next call will open on March 15, 2027."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "kaust-fellowship",
+        "title": "KAUST Fellowship",
+        "provider": "King Abdullah University of Science and Technology",
+        "country": "Saudi Arabia",
+        "currency": "USD",
+        "description": "Covers tuition, housing, health insurance, relocation and a stipend for every admitted student not funded another way.",
+        "eligibility": "For master's and PhD applicants admitted to KAUST. No separate scholarship form.",
+        "deadline": "2027-01-03",
+        "opens_on": "2026-09-28",
+        "dates_note": "KAUST calls its dates tentative.",
+        "application_url": "https://apply.kaust.edu.sa/apply/",
+        "source_url": "https://admissions.kaust.edu.sa/how-to-apply/admission-timelines",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "full"
+      },
+      "evidence": [
+        {
+          "url": "https://admissions.kaust.edu.sa/how-to-apply/admission-timelines",
+          "quote": "Applications for Fall 2027 entry are now open."
+        },
+        {
+          "url": "https://admissions.kaust.edu.sa/how-to-apply/admission-timelines",
+          "quote": "Round 2 application deadline 3 January 2027"
+        },
+        {
+          "url": "https://admissions.kaust.edu.sa/info-and-contact/faqs",
+          "quote": "All admitted students automatically receive the KAUST Fellowship"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "aalto-excellence",
+        "title": "Aalto University Excellence Scholarship",
+        "provider": "Aalto University",
+        "country": "Finland",
+        "currency": "EUR",
+        "description": "Full tuition waiver. Living costs are not covered.",
+        "eligibility": "Master's applicants from outside the EU/EEA who must pay tuition.",
+        "deadline": "2027-01-05",
+        "opens_on": "2026-12-07",
+        "dates_note": "You apply for it inside the master's application form.",
+        "application_url": "https://www.aalto.fi/en/admission-services/apply-to-masters-programmes",
+        "source_url": "https://www.aalto.fi/en/admission-services/apply-to-masters-programmes",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "partial"
+      },
+      "evidence": [
+        {
+          "url": "https://www.aalto.fi/en/admission-services/apply-to-masters-programmes",
+          "quote": "The application period for studies beginning in autumn 2027 will run from 7 December 2026 to 5 January 2027."
+        },
+        {
+          "url": "https://www.aalto.fi/en/admission-services/apply-to-masters-programmes",
+          "quote": "you can apply for the Aalto University Excellence Scholarship on your master’s programme application form during the application period"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "eiffel",
+        "title": "France Excellence Eiffel Scholarship",
+        "provider": "Campus France",
+        "country": "France",
+        "currency": "EUR",
+        "description": "French Government scholarship for international students in priority subjects at French institutions.",
+        "eligibility": "Up to 29 years old for a master's and 35 for a PhD. You must be put forward by a French higher education institution.",
+        "dates_vary_by": "institution",
+        "status_until": "2027-01-06",
+        "dates_note": "You cannot apply yourself. French institutions apply for you by 6 January 2027, and each one sets an earlier deadline of its own that may already have passed. Contact your chosen institution now.",
+        "source_url": "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program",
+        "deadline_status": "open",
+        "degree_level": "masters"
+      },
+      "evidence": [
+        {
+          "url": "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program",
+          "quote": "Call for application 2027 is open."
+        },
+        {
+          "url": "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program",
+          "quote": "January 6, 2027 included"
+        },
+        {
+          "url": "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program",
+          "quote": "Only applications submitted by French higher education institutions are accepted."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "cambridge-trust-international",
+        "title": "Cambridge Trust International Scholarship",
+        "provider": "Cambridge Trust",
+        "country": "United Kingdom",
+        "currency": "GBP",
+        "description": "International fees, living costs, visa and health surcharge for about 60 PhD students.",
+        "eligibility": "PhD applicants from outside the UK and Ireland.",
+        "dates_vary_by": "course",
+        "status_until": "2027-01-06",
+        "dates_note": "Your course's funding deadline applies. Only courses with a January 2027 funding deadline are still open.",
+        "application_url": "https://www.cambridgetrust.org/postgraduate-applicants/",
+        "source_url": "https://www.cambridgetrust.org/scholarship/cambridge-international-scholarship/",
+        "deadline_status": "open",
+        "degree_level": "phd",
+        "funding_type": "full"
+      },
+      "evidence": [
+        {
+          "url": "https://www.cambridgetrust.org/scholarship/cambridge-international-scholarship/",
+          "quote": "applicants who are from countries other than the United Kingdom or Ireland"
+        },
+        {
+          "url": "https://www.student-funding.cam.ac.uk/fund/cambridge-international-scholarship-2026",
+          "quote": "Same as funding deadline for the course"
+        },
+        {
+          "url": "https://www.gatescambridge.org/apply/timeline/",
+          "quote": "usually either Tuesday 8th December 2026 or Wednesday 6th January 2027"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "weidenfeld-hoffmann",
+        "title": "Weidenfeld-Hoffmann Scholarships and Leadership Programme",
+        "provider": "University of Oxford",
+        "country": "United Kingdom",
+        "currency": "GBP",
+        "description": "Full course fees and a living grant of at least GBP 21,805, with leadership training.",
+        "eligibility": "Bangladesh is an eligible country. Only certain Oxford courses count, and you should plan to return home afterwards.",
+        "dates_vary_by": "course",
+        "status_until": "2027-01-31",
+        "dates_note": "You must apply by your course's December or January deadline and upload the scholarship statement. Only courses with a January 2027 deadline are still open.",
+        "application_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/weidenfeld-hoffmann-scholarships-and-leadership-programme",
+        "source_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/weidenfeld-hoffmann-scholarships-and-leadership-programme",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "full"
+      },
+      "evidence": [
+        {
+          "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/weidenfeld-hoffmann-scholarships-and-leadership-programme",
+          "quote": "submit your application for graduate study by the relevant December or January deadline for your course"
+        },
+        {
+          "url": "https://www.sbs.ox.ac.uk/oxford-experience/scholarships-and-funding/weidenfeld-hoffmann-scholarships-and-leadership-programme",
+          "quote": "Deadline 6 January 2027"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "isdb-merit",
+        "title": "IsDB Merit Scholarship Program (PhD and postdoctoral)",
+        "provider": "Islamic Development Bank",
+        "country": "Multiple",
+        "currency": "USD",
+        "description": "Islamic Development Bank scholarship for PhD and postdoctoral research in high technology.",
+        "eligibility": "Bangladesh is an IsDB member country and was invited to this round. IsDB's separate master's programme does not include Bangladesh.",
+        "deadline": "2027-01-08",
+        "application_url": "https://isdbscholarships.smartsimple.com",
+        "source_url": "https://www.isdb.org/scholarships",
+        "deadline_status": "open",
+        "degree_level": "phd"
+      },
+      "evidence": [
+        {
+          "url": "https://www.isdb.org/scholarships",
+          "quote": "is pleased to announce the opening of applications for its Scholarship Programs for the Academic Year 2027-2028"
+        },
+        {
+          "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-erd/2026/11/d0606441-dcaf-460f-8c9c-150c6f8a7cc4.pdf",
+          "quote": "Eligible candidates from your esteemed country are invited to apply through the IsDB scholarships portal (www.isdb.org/scholarships) no later than 8 January 2027."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "kth",
+        "title": "KTH Scholarship",
+        "provider": "KTH Royal Institute of Technology",
+        "country": "Sweden",
+        "currency": "SEK",
+        "description": "Full tuition for a one or two-year master's. Living costs are not covered.",
+        "eligibility": "Master's applicants who must pay tuition and list KTH as first priority.",
+        "deadline": "2027-01-15",
+        "opens_on": "2026-12-01",
+        "dates_note": "Rank a KTH master's as your first choice at University Admissions, which also closes on 15 January.",
+        "application_url": "https://www.kth.se/en/studies/master/admissions/scholarships/kth-scholarship-1.72827",
+        "source_url": "https://www.kth.se/en/studies/master/admissions/scholarships/kth-scholarship-1.72827",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "partial"
+      },
+      "evidence": [
+        {
+          "url": "https://www.kth.se/en/studies/master/admissions/scholarships/kth-scholarship-1.72827",
+          "quote": "1 December 2026: Application opens"
+        },
+        {
+          "url": "https://www.kth.se/en/studies/master/admissions/scholarships/kth-scholarship-1.72827",
+          "quote": "15 January 2027: Application closes"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "radboud",
+        "title": "Radboud Scholarship Programme",
+        "provider": "Radboud University",
+        "country": "Netherlands",
+        "currency": "EUR",
+        "description": "Cuts tuition to about EUR 2,771 and covers visa and insurance costs.",
+        "eligibility": "Master's applicants who hold a non-EU/EEA passport.",
+        "deadline": "2027-01-31",
+        "dates_note": "The complete application, with all documents, must be in by 14 February 2027.",
+        "application_url": "https://www.ru.nl/en/education/scholarships/radboud-scholarship-programme",
+        "source_url": "https://www.ru.nl/en/education/scholarships/radboud-scholarship-programme",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "partial"
+      },
+      "evidence": [
+        {
+          "url": "https://www.ru.nl/en/education/scholarships/radboud-scholarship-programme",
+          "quote": "You must have submitted your application in the online OSIRIS Application system on 31 January 2027 23:59 CET at the latest."
+        },
+        {
+          "url": "https://www.ru.nl/en/education/scholarships/radboud-scholarship-programme",
+          "quote": "All non-EU/non-EEA countries"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "stipendium-hungaricum",
+        "title": "Stipendium Hungaricum",
+        "provider": "Tempus Public Foundation / Hungarian Government",
+        "country": "Hungary",
+        "currency": "HUF",
+        "description": "Free tuition, a monthly stipend (HUF 43,700 at master's level), housing support and insurance.",
+        "eligibility": "Bangladesh is a sending partner. For bachelor's, master's and doctoral study.",
+        "deadline": "2027-02-01",
+        "dates_note": "Closes at 2 p.m. Central European Time. The deadline was moved from 15 January. Bangladesh's Ministry of Education must also nominate you and may set an earlier date, so check its notices.",
+        "application_url": "https://apply.stipendiumhungaricum.hu/",
+        "source_url": "https://apply.stipendiumhungaricum.hu/news/new/142-application-deadline-extended-1-february-2027-important-updates-applicants",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "full"
+      },
+      "evidence": [
+        {
+          "url": "https://apply.stipendiumhungaricum.hu/news/new/142-application-deadline-extended-1-february-2027-important-updates-applicants",
+          "quote": "The application deadline for the 2027/2028 academic year has been extended to 1 February 2027, 2 p.m."
+        },
+        {
+          "url": "https://apply.stipendiumhungaricum.hu/contents/content/18-call-applications---babsc-mamsc",
+          "quote": "People's Republic of Bangladesh"
+        },
+        {
+          "url": "https://apply.stipendiumhungaricum.hu/contents/content/18-call-applications---babsc-mamsc",
+          "quote": "Sending Partner might have different deadlines and requirements for submitting the application material"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "chalmers",
+        "title": "Chalmers Scholarships (Avancez, IPOET, Adlerbert)",
+        "provider": "Chalmers University of Technology",
+        "country": "Sweden",
+        "currency": "SEK",
+        "description": "Tuition scholarships for international master's students at Chalmers.",
+        "eligibility": "Master's applicants who must pay tuition. Each award has its own rules.",
+        "deadline": "2027-02-01",
+        "dates_note": "Apply for a Chalmers master's at University Admissions first.",
+        "application_url": "https://www.chalmers.se/en/education/application-and-admission/scholarships-for-fee-paying-students/how-to-apply-for-a-scholarship/",
+        "source_url": "https://www.chalmers.se/en/education/application-and-admission/scholarships-for-fee-paying-students/how-to-apply-for-a-scholarship/",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "partial"
+      },
+      "evidence": [
+        {
+          "url": "https://www.chalmers.se/en/education/application-and-admission/scholarships-for-fee-paying-students/how-to-apply-for-a-scholarship/",
+          "quote": "The deadline is 1 February 2027"
+        },
+        {
+          "url": "https://www.chalmers.se/en/education/application-and-admission/scholarships-for-fee-paying-students/",
+          "quote": "The application period is open from mid December until 1 February."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "edinburgh-doctoral-college",
+        "title": "Edinburgh Doctoral College Scholarships",
+        "provider": "University of Edinburgh",
+        "country": "United Kingdom",
+        "currency": "GBP",
+        "description": "Tuition and a stipend at the UKRI rate.",
+        "eligibility": "UK and overseas applicants starting a PhD at Edinburgh in 2027-28. Nationality is not taken into account.",
+        "dates_vary_by": "school",
+        "status_until": "2027-04-30",
+        "dates_note": "Each school sets its own deadline between January and April 2027. Informatics and Biological Sciences have closed.",
+        "application_url": "https://registryservices.ed.ac.uk/student-funding/postgraduate/international/doctoral-college",
+        "source_url": "https://registryservices.ed.ac.uk/student-funding/postgraduate/international/doctoral-college",
+        "deadline_status": "open",
+        "degree_level": "phd",
+        "funding_type": "full",
+        "eligible_nationalities": [
+          "ALL"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://registryservices.ed.ac.uk/student-funding/postgraduate/international/doctoral-college",
+          "quote": "The awards are open to UK and overseas students applying to start their first year"
+        },
+        {
+          "url": "https://registryservices.ed.ac.uk/student-funding/postgraduate/international/doctoral-college",
+          "quote": "23:59 (UK Time) 14th January 2027"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "imperial-presidents-phd",
+        "title": "Imperial President's PhD Scholarships",
+        "provider": "Imperial College London",
+        "country": "United Kingdom",
+        "currency": "GBP",
+        "description": "Full tuition, GBP 27,036 a year and GBP 2,000 a year for research costs.",
+        "eligibility": "No nationality limit. A first-class degree, or a distinction at master's level.",
+        "deadline": "2027-03-01",
+        "dates_note": "You need a supervisor who supports your application before you apply.",
+        "application_url": "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/presidents-phd-scholarships-20272028.php",
+        "source_url": "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/presidents-phd-scholarships-20272028.php",
+        "deadline_status": "open",
+        "degree_level": "phd",
+        "funding_type": "full",
+        "eligible_nationalities": [
+          "ALL"
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/presidents-phd-scholarships-20272028.php",
+          "quote": "Application deadline 01/03/2027"
+        },
+        {
+          "url": "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/presidents-phd-scholarships-20272028.php",
+          "quote": "There are no nationality restrictions."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "bristol-think-big",
+        "title": "Think Big Scholarships (Bristol)",
+        "provider": "University of Bristol",
+        "country": "United Kingdom",
+        "currency": "GBP",
+        "description": "GBP 3,000 to GBP 26,000 off first-year postgraduate tuition.",
+        "eligibility": "Undergraduate and postgraduate students who pay overseas fees.",
+        "deadline": "2027-03-19",
+        "opens_on": "2026-10-27",
+        "dates_note": "Closes at 1 p.m. UK time. You need to have applied for your course, but not to hold an offer.",
+        "application_url": "https://www.bristol.ac.uk/students/support/finances/scholarships/think-big-scholarships/",
+        "source_url": "https://www.bristol.ac.uk/students/support/finances/scholarships/think-big-scholarships/",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "partial"
+      },
+      "evidence": [
+        {
+          "url": "https://www.bristol.ac.uk/students/support/finances/scholarships/think-big-scholarships/",
+          "quote": "Think Big Scholarship applications for September 2027 entry are now open."
+        },
+        {
+          "url": "https://www.bristol.ac.uk/students/support/finances/scholarships/think-big-scholarships/",
+          "quote": "Applications close at 1 pm (UK time) on Friday 19 March 2027."
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "twente-uts",
+        "title": "University of Twente Scholarship (UTS)",
+        "provider": "University of Twente",
+        "country": "Netherlands",
+        "currency": "EUR",
+        "description": "EUR 3,000 to EUR 22,000 for one year.",
+        "eligibility": "Bangladesh is an eligible country. You need admission to a qualifying Twente master's.",
+        "deadline": "2027-04-01",
+        "opens_on": "2026-10-15",
+        "dates_note": "Admission can take up to 8 weeks, so apply for the programme early.",
+        "application_url": "https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/",
+        "source_url": "https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "partial"
+      },
+      "evidence": [
+        {
+          "url": "https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/",
+          "quote": "Application form opens per 15 October 2026, 09.00 CET"
+        },
+        {
+          "url": "https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/",
+          "quote": "1 April 2027, 16.00 CET"
+        }
+      ]
+    },
+    {
+      "action": "show",
+      "values": {
+        "external_id": "lse-gss",
+        "title": "LSE Graduate Support Scheme",
+        "provider": "London School of Economics",
+        "country": "United Kingdom",
+        "currency": "GBP",
+        "description": "GBP 5,000 to GBP 20,000 towards the cost of an LSE master's.",
+        "eligibility": "Home and overseas applicants to taught master's programmes, assessed on financial need.",
+        "deadline": "2027-04-22",
+        "dates_note": "You can only use the funding form after you apply for admission.",
+        "application_url": "https://www.lse.ac.uk/study-at-lse/Graduate/fees-and-funding/secure/graduate-support-scheme",
+        "source_url": "https://www.lse.ac.uk/study-at-lse/Graduate/fees-and-funding/secure/graduate-support-scheme",
+        "deadline_status": "open",
+        "degree_level": "masters",
+        "funding_type": "partial"
+      },
+      "evidence": [
+        {
+          "url": "https://www.lse.ac.uk/study-at-lse/Graduate/fees-and-funding/secure/graduate-support-scheme",
+          "quote": "The Graduate Financial Support Application (GFSA) is now open."
+        },
+        {
+          "url": "https://www.lse.ac.uk/study-at-lse/Graduate/fees-and-funding/secure/graduate-support-scheme",
+          "quote": "the deadline to submit your GFSA is 22 April 2027"
+        }
+      ]
+    }
+  ]
+}
