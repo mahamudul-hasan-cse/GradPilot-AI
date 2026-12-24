@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import get_current_active_user
@@ -17,7 +17,7 @@ from app.schemas.auth import (
 )
 from app.schemas.common import MessageResponse
 from app.services.auth import AuthService
-from app.services.password_reset import PasswordResetService
+from app.services.password_reset import PasswordResetService, deliver_password_reset
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -72,11 +72,15 @@ async def password_reset_status() -> PasswordResetStatusResponse:
 async def request_password_reset(
     data: PasswordResetRequest,
     request: Request,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ) -> PasswordResetRequestResponse:
     service = PasswordResetService(db)
     client_host = request.client.host if request.client else None
-    return await service.request_reset(data, client_host=client_host)
+    response = await service.request_reset(data, client_host=client_host)
+    if response.email_delivery_available:
+        background_tasks.add_task(deliver_password_reset, data.email)
+    return response
 
 
 @router.post("/password-reset/complete", response_model=MessageResponse)

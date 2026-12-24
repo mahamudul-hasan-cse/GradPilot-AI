@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, Request, status
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -19,12 +21,21 @@ from app.services.public_analytics import PublicAnalyticsService
 from app.services.public_catalog_stats import get_catalog_stats
 from app.services.waitlist import WaitlistService
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/public", tags=["Public"])
 
 
 @router.get("/catalog-stats", response_model=CatalogStatsResponse)
 async def catalog_stats(db: AsyncSession = Depends(get_db)) -> CatalogStatsResponse:
-    stats = await get_catalog_stats(db)
+    try:
+        stats = await get_catalog_stats(db)
+    except Exception as exc:
+        logger.error("Catalog stats unavailable error=%s", type(exc).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Catalog counts are temporarily unavailable.",
+        ) from exc
     return CatalogStatsResponse(**stats)
 
 

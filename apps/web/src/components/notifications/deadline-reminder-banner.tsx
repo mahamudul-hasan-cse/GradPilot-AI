@@ -46,7 +46,9 @@ export function DeadlineReminderStatus({ compact }: { compact?: boolean }) {
 
   return (
     <p className={compact ? "text-xs text-muted-foreground" : "text-sm text-muted-foreground"}>
-      Email reminders active — you will be notified 14, 7, and 1 day before each due date.{" "}
+      {data.email_delivery_limited
+        ? "Email reminders are on, but emails may not reach students yet."
+        : "Email reminders active — you will be notified 14, 7, and 1 day before each due date."}{" "}
       <Link href="/settings?tab=notifications" className="text-primary underline-offset-4 hover:underline">
         Manage
       </Link>

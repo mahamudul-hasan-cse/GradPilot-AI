@@ -5,7 +5,8 @@ import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 
 import { api } from "@/lib/api";
-import type { ProfileAnalysisRequest, StudentProfile } from "@/lib/api";
+import type { DocumentUpload, ProfileAnalysisRequest, StudentProfile } from "@/lib/api";
+import { documentsPollInterval } from "@/lib/document-status";
 
 function numberFromProfile(value: unknown): number | null {
   if (value === null || value === undefined || value === "") return null;
@@ -120,6 +121,7 @@ export function useDocuments() {
     queryKey: ["documents", session?.user?.id],
     queryFn: () => api.documents.list(session!.accessToken),
     enabled: !!session?.accessToken,
+    refetchInterval: (query) => documentsPollInterval(query.state.data),
   });
 }
 
@@ -178,8 +180,13 @@ export function useUploadDocument() {
     onMutate: async () => {
       toast.loading("Uploading document...", { id: "upload-doc" });
     },
-    onSuccess: () => {
+    onSuccess: async (uploaded) => {
       toast.success("Document uploaded", { id: "upload-doc" });
+      // Show the file now instead of waiting for the refetch; cancel any older list request first.
+      await queryClient.cancelQueries({ queryKey: ["documents"] });
+      queryClient.setQueryData<DocumentUpload[]>(["documents", session?.user?.id], (current) =>
+        current ? [uploaded, ...current.filter((doc) => doc.id !== uploaded.id)] : current,
+      );
       queryClient.invalidateQueries({ queryKey: ["documents"] });
     },
     onError: (err: Error) => {

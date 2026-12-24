@@ -3,8 +3,7 @@ import { apiErrorMessage } from "@/lib/api-error-message";
 
 export type CatalogStats = {
   universities: number;
-  scholarships: number;
-  source: "database" | "seed" | string;
+  open_scholarships: number;
 };
 
 export async function fetchCatalogStats(): Promise<CatalogStats | null> {
@@ -13,7 +12,10 @@ export async function fetchCatalogStats(): Promise<CatalogStats | null> {
       next: { revalidate: 300 },
     });
     if (!response.ok) return null;
-    return (await response.json()) as CatalogStats;
+    const stats = (await response.json()) as Partial<CatalogStats>;
+    // An API without this field counts closed scholarships too, so its numbers must not be shown.
+    if (stats.universities === undefined || stats.open_scholarships === undefined) return null;
+    return { universities: stats.universities, open_scholarships: stats.open_scholarships };
   } catch {
     return null;
   }

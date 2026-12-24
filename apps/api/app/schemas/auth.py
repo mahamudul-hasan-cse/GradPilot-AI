@@ -28,6 +28,7 @@ class RefreshTokenRequest(BaseModel):
 
 class PasswordResetStatusResponse(BaseModel):
     email_delivery_available: bool
+    email_delivery_limited: bool = False
 
 
 class PasswordResetRequest(BaseModel):
@@ -37,6 +38,7 @@ class PasswordResetRequest(BaseModel):
 class PasswordResetRequestResponse(BaseModel):
     message: str
     email_delivery_available: bool
+    email_delivery_limited: bool = False
 
 
 class PasswordResetComplete(BaseModel):
