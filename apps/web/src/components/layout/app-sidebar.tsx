@@ -12,12 +12,14 @@ import {
   LayoutDashboard,
   PenLine,
   Settings,
+  Shield,
   Sparkles,
   User,
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { useEffect } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -58,7 +60,9 @@ function SidebarLogo() {
 
 function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
   const pathname = usePathname();
+  const { data: session } = useSession();
   const unreadNotifications = useAppStore((s) => s.unreadNotifications);
+  const isAdmin = session?.user?.role === "admin";
 
   return (
     <ScrollArea className="flex-1 px-2 py-4">
@@ -91,10 +95,57 @@ function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
                 </>
               )}
             </Link>
-          );
-        })}
+            );
+          })}
+        {isAdmin && (
+          <>
+            {!collapsed && (
+              <p className="px-3 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Admin
+              </p>
+            )}
+            <AdminNavLink
+              href="/admin"
+              label="Console"
+              collapsed={collapsed}
+              active={pathname === "/admin" || pathname.startsWith("/admin/")}
+              onNavigate={onNavigate}
+            />
+          </>
+        )}
       </nav>
     </ScrollArea>
+  );
+}
+
+function AdminNavLink({
+  href,
+  label,
+  collapsed,
+  active,
+  onNavigate,
+}: {
+  href: string;
+  label: string;
+  collapsed: boolean;
+  active: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      className={cn(
+        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+        active
+          ? "bg-sidebar-accent text-foreground"
+          : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-foreground",
+      )}
+      aria-current={active ? "page" : undefined}
+    >
+      <Shield className="h-4 w-4 shrink-0" aria-hidden />
+      {!collapsed && <span className="flex-1">{label}</span>}
+    </Link>
   );
 }
 

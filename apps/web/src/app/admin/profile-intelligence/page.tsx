@@ -1,30 +1,11 @@
 "use client";
 
+import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getApiV1Url } from "@/lib/utils";
-
-type Analytics = {
-  total_analyses: number;
-  avg_admission_readiness_score: number;
-  avg_scholarship_readiness_score: number;
-  avg_employability_score: number;
-  cache_hit_rate: number;
-  tier_distribution: Record<string, number>;
-  analyzer_distribution: Record<string, number>;
-  recent_analyses: Array<{
-    id: string;
-    admission_score: number;
-    scholarship_score: number;
-    employability_score: number;
-    tier: string | null;
-    analyzer_type: string;
-    cache_hit: boolean;
-    created_at: string;
-  }>;
-};
+import { adminApi } from "@/lib/admin-api";
 
 function MetricCard({ title, value, subtitle }: { title: string; value: string; subtitle?: string }) {
   return (
@@ -43,23 +24,25 @@ function MetricCard({ title, value, subtitle }: { title: string; value: string; 
 }
 
 export default function ProfileIntelligenceDashboardPage() {
-  const [analytics, setAnalytics] = useState<Analytics | null>(null);
+  const { data: session } = useSession();
+  const [analytics, setAnalytics] = useState<
+    Awaited<ReturnType<typeof adminApi.profileIntelligenceAnalytics>> | null
+  >(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchAnalytics = useCallback(async () => {
+    if (!session?.accessToken) return;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${getApiV1Url()}/profile/analyze/analytics`, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setAnalytics(await res.json());
+      setAnalytics(await adminApi.profileIntelligenceAnalytics(session));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load analytics");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [session]);
 
   useEffect(() => {
     fetchAnalytics();
@@ -68,11 +51,10 @@ export default function ProfileIntelligenceDashboardPage() {
   }, [fetchAnalytics]);
 
   return (
-    <div className="min-h-screen bg-background p-6">
-      <div className="mx-auto max-w-6xl space-y-6">
+    <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold">Profile Intelligence</h1>
-          <p className="text-muted-foreground">
+          <h2 className="text-2xl font-semibold tracking-tight">Profile intelligence</h2>
+          <p className="text-sm text-muted-foreground">
             Student profile analysis metrics, tier distribution, and recent runs
           </p>
         </div>
@@ -195,7 +177,6 @@ export default function ProfileIntelligenceDashboardPage() {
             </Card>
           </>
         ) : null}
-      </div>
     </div>
   );
 }
