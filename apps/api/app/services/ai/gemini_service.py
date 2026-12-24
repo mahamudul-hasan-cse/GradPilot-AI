@@ -14,6 +14,7 @@ from app.services.ai.errors import (
     AINotConfiguredError,
     AIServiceError,
     AITimeoutError,
+    GenerativeAIError,
     service_error_for_status,
 )
 
@@ -22,6 +23,12 @@ logger = logging.getLogger(__name__)
 # Retry policy for transient Gemini failures (rate limits / 5xx).
 _MAX_ATTEMPTS = 3
 _BACKOFF_BASE_SECONDS = 1.5
+
+
+def _use_fallback(*, raise_on_failure: bool, use_fallback: bool) -> bool:
+    if raise_on_failure:
+        return False
+    return use_fallback
 
 
 class GeminiService:
@@ -46,12 +53,14 @@ class GeminiService:
         json_output: bool = False,
         max_output_tokens: int | None = None,
         raise_on_failure: bool = False,
+        use_fallback: bool = True,
     ) -> str:
-        """Generate text. With ``raise_on_failure``, raise AIServiceError instead of fallback text."""
+        """Generate text. Strict mode skips fallback when ``raise_on_failure`` or ``use_fallback`` is false."""
+        allow_fallback = _use_fallback(raise_on_failure=raise_on_failure, use_fallback=use_fallback)
         if not self.api_key:
-            if raise_on_failure:
-                raise AINotConfiguredError("GEMINI_API_KEY is not set")
-            return fallback_response(prompt)
+            if allow_fallback:
+                return fallback_response(prompt)
+            raise AINotConfiguredError("GEMINI_API_KEY is not set")
 
         # The key is passed via header so it never appears in URLs or logs.
         url = (
@@ -61,7 +70,10 @@ class GeminiService:
         headers = {"x-goog-api-key": self.api_key}
         payload: dict[str, Any] = {
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": temperature},
+            "generationConfig": {
+                "temperature": temperature,
+                "maxOutputTokens": settings.llm_max_output_tokens,
+            },
         }
         if json_output:
             payload["generationConfig"]["responseMimeType"] = "application/json"
@@ -97,9 +109,11 @@ class GeminiService:
                     failure = AIServiceError(type(exc).__name__)
                     break
 
-        if raise_on_failure:
+        if allow_fallback:
+            return fallback_response(prompt)
+        if isinstance(failure, GenerativeAIError):
             raise failure
-        return fallback_response(prompt)
+        raise GenerativeAIError("Gemini request failed") from failure
 
     async def chat(
         self,

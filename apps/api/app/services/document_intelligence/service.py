@@ -23,6 +23,7 @@ from app.schemas.document_intelligence import (
 from app.services.document_intelligence.pipeline import DocumentPipeline
 from app.services.document_intelligence.queue import DocumentProcessingQueue
 from app.services.document_intelligence.storage import get_upload_storage
+from app.services.document_intelligence.upload_policy import read_and_validate_upload
 from app.services.document_intelligence.twin_sync import TwinSyncService
 
 logger = logging.getLogger(__name__)
@@ -63,10 +64,7 @@ class DocumentIntelligenceService:
         if document_type and document_type not in SUPPORTED_DOCUMENT_TYPES:
             raise HTTPException(status_code=400, detail=f"Unsupported document type: {document_type}")
 
-        content = await file.read()
-        if not content:
-            raise HTTPException(status_code=400, detail="Empty file")
-
+        content, validated_mime = await read_and_validate_upload(file)
         file_hash = DocumentUploadRepository.compute_hash(content)
         version = 1
         if parent_id:
@@ -78,8 +76,7 @@ class DocumentIntelligenceService:
         doc_id = uuid4()
         original_name = sanitize_filename(file.filename)
         safe_name = f"{doc_id}_{original_name}"
-        # Local disk is ephemeral on App Service; see storage.py (Blob is TODO).
-        file_url = self.storage.save(safe_name, content)
+        file_url = self.storage.save(user.id, safe_name, content)
 
         doc = DocumentUpload(
             id=doc_id,
@@ -91,7 +88,7 @@ class DocumentIntelligenceService:
             file_name=original_name,
             file_url=file_url,
             file_hash=file_hash,
-            mime_type=file.content_type,
+            mime_type=validated_mime,
             file_size_bytes=len(content),
             status="uploaded",
         )
@@ -201,6 +198,13 @@ class DocumentIntelligenceService:
             total=len(versions),
         )
 
+    async def delete_document(self, user: User, document_id: UUID) -> None:
+        doc = await self.doc_repo.get_for_user(document_id, user.id)
+        if not doc:
+            raise HTTPException(status_code=404, detail="Document not found")
+        self.storage.delete(user.id, doc.file_url)
+        await self.doc_repo.delete(doc)
+
     async def get_job(self, user: User, job_id: UUID) -> DocumentJobResponse:
         job = await self.job_repo.get_for_user(job_id, user.id)
         if not job:
@@ -240,3 +244,13 @@ class DocumentIntelligenceService:
             created_at=doc.created_at,
             updated_at=doc.updated_at,
         )
+
+
+async def purge_document_storage_for_user(db: AsyncSession, user_id: UUID) -> None:
+    """Delete all stored upload bytes for a user (used before account deletion)."""
+
+    repo = DocumentUploadRepository(db)
+    storage = get_upload_storage()
+    for file_url in await repo.list_file_urls_for_user(user_id):
+        storage.delete(user_id, file_url)
+    storage.delete_all_for_user(user_id)

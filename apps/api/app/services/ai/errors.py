@@ -1,10 +1,14 @@
-"""Typed failures for callers that must not show fallback text as an AI answer."""
+"""Typed failures for generative AI callers."""
 
 from __future__ import annotations
 
 
 class AIServiceError(Exception):
     """The provider call failed and no usable text was returned."""
+
+
+class GenerativeAIError(AIServiceError):
+    """Raised when configured AI generation fails and fallback is disabled."""
 
 
 class AINotConfiguredError(AIServiceError):

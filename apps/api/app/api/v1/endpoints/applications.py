@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.dependencies import get_current_active_user
+from app.core.dependencies import get_current_admin_user, get_current_active_user, require_cron_or_admin
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.application_workspace import (
@@ -64,7 +64,7 @@ async def create_application(
 @router.get("/analytics", response_model=ApplicationAnalyticsResponse)
 async def get_application_analytics(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_active_user),
+    _admin: User = Depends(get_current_admin_user),
 ) -> ApplicationAnalyticsResponse:
     """
     Admin dashboard metrics: total applications, acceptance rate,
@@ -77,7 +77,7 @@ async def get_application_analytics(
 @router.post("/reminders/process")
 async def process_deadline_reminders(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_active_user),
+    _auth: User | None = Depends(require_cron_or_admin),
 ) -> dict:
     """Process pending deadline reminders (admin/cron endpoint)."""
     service = ApplicationWorkspaceService(db)

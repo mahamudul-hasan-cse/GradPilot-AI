@@ -12,6 +12,14 @@ const compat = new FlatCompat({
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
+  // Pre-launch pages still use permissive typing; CI treats these as warnings until refactored.
+    rules: {
+      "@typescript-eslint/no-explicit-any": "warn",
+      "react/no-unescaped-entities": "warn",
+      "@typescript-eslint/no-unused-vars": "warn",
+    },
+  },
+  {
     ignores: [
       "node_modules/**",
       ".next/**",

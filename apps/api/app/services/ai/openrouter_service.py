@@ -14,9 +14,10 @@ from app.services.ai.errors import (
     AINotConfiguredError,
     AIServiceError,
     AITimeoutError,
+    GenerativeAIError,
     service_error_for_status,
 )
-from app.services.ai.gemini_service import fallback_response
+from app.services.ai.gemini_service import _use_fallback, fallback_response
 
 logger = logging.getLogger(__name__)
 
@@ -50,8 +51,9 @@ class OpenRouterService:
         json_output: bool = False,
         max_output_tokens: int | None = None,
         raise_on_failure: bool = False,
+        use_fallback: bool = True,
     ) -> str:
-        """Generate text. With ``raise_on_failure``, raise AIServiceError instead of fallback text."""
+        """Generate text. Strict mode skips fallback when ``raise_on_failure`` or ``use_fallback`` is false."""
         return await self._complete(
             [{"role": "user", "content": prompt}],
             system=system,
@@ -60,6 +62,7 @@ class OpenRouterService:
             json_output=json_output,
             max_output_tokens=max_output_tokens,
             raise_on_failure=raise_on_failure,
+            use_fallback=use_fallback,
         )
 
     async def chat(
@@ -115,11 +118,13 @@ class OpenRouterService:
         json_output: bool = False,
         max_output_tokens: int | None = None,
         raise_on_failure: bool = False,
+        use_fallback: bool = True,
     ) -> str:
+        allow_fallback = _use_fallback(raise_on_failure=raise_on_failure, use_fallback=use_fallback)
         if not self.api_key:
-            if raise_on_failure:
-                raise AINotConfiguredError("OPENROUTER_API_KEY is not set")
-            return fallback_response(fallback_prompt)
+            if allow_fallback:
+                return fallback_response(fallback_prompt)
+            raise AINotConfiguredError("OPENROUTER_API_KEY is not set")
 
         headers = {
             "Authorization": f"Bearer {self.api_key}",
@@ -131,13 +136,13 @@ class OpenRouterService:
             "model": self.model,
             "messages": ([{"role": "system", "content": system}] if system else []) + messages,
             "temperature": temperature,
+            "max_tokens": settings.llm_max_output_tokens,
         }
         if json_output:
             payload["response_format"] = {"type": "json_object"}
         if max_output_tokens:
             payload["max_tokens"] = max_output_tokens
 
-        last_status: int | None = None
         failure = AIServiceError("no response")
         async with httpx.AsyncClient(timeout=60.0) as client:
             for attempt in range(1, _MAX_ATTEMPTS + 1):
@@ -174,9 +179,11 @@ class OpenRouterService:
                     failure = AIServiceError(type(exc).__name__)
                     break
 
-        if raise_on_failure:
+        if allow_fallback:
+            return fallback_response(fallback_prompt)
+        if isinstance(failure, GenerativeAIError):
             raise failure
-        return fallback_response(fallback_prompt)
+        raise GenerativeAIError("OpenRouter request failed") from failure
 
 
 def _message_text(data: Any) -> str:
