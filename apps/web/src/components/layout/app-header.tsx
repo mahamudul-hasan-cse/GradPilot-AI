@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Search } from "lucide-react";
+import { LogOut, Menu, Search } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -18,9 +18,11 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 type AppHeaderProps = {
   title: string;
   description?: string;
+  mobileNavOpen: boolean;
+  onOpenMobileNav: () => void;
 };
 
-export function AppHeader({ title, description }: AppHeaderProps) {
+export function AppHeader({ title, description, mobileNavOpen, onOpenMobileNav }: AppHeaderProps) {
   const { data: session } = useSession();
   const initials = session?.user?.name
     ?.split(" ")
@@ -30,9 +32,21 @@ export function AppHeader({ title, description }: AppHeaderProps) {
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/80 px-6 backdrop-blur-xl">
-      <div className="flex-1">
-        <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
+    <header className="sticky top-0 z-30 flex min-h-14 shrink-0 items-center gap-2 border-b bg-background/80 px-4 py-1.5 backdrop-blur-xl md:h-14 md:gap-4 md:px-6 md:py-0">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="-ml-2 shrink-0 md:hidden"
+        onClick={onOpenMobileNav}
+        aria-label="Open navigation menu"
+        aria-haspopup="dialog"
+        aria-expanded={mobileNavOpen}
+      >
+        <Menu className="h-5 w-5" aria-hidden />
+      </Button>
+
+      <div className="min-w-0 flex-1">
+        <h1 className="text-base font-semibold leading-tight tracking-tight md:text-lg">{title}</h1>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </div>
 

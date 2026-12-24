@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 
 class DeadlineEmailPreferencesResponse(BaseModel):
     deadline_email_reminders_enabled: bool
+    email_delivery_limited: bool = False
 
 
 class DeadlineEmailPreferencesUpdate(BaseModel):

@@ -16,6 +16,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { catalogLine } from "@/lib/catalog-line";
 import { fetchCatalogStats } from "@/lib/public-api";
 import { SITE_CONFIG } from "@/lib/site-config";
 
@@ -54,11 +55,6 @@ const features = [
 
 export default async function LandingPage() {
   const stats = await fetchCatalogStats();
-  const catalogLine = stats
-    ? `${stats.universities} universities and ${stats.scholarships} scholarships in the catalog${
-        stats.source === "database" ? "" : " (bundled seed data until your database is seeded)"
-      }`
-    : "University and scholarship counts load from your API when it is running";
 
   return (
     <div className="min-h-screen bg-background">
@@ -98,7 +94,7 @@ export default async function LandingPage() {
 
         <section className="border-y bg-muted/30 py-12">
           <div className="mx-auto max-w-3xl px-4 text-center">
-            <p className="text-lg font-medium">{catalogLine}</p>
+            <p className="text-lg font-medium">{catalogLine(stats)}</p>
             <p className="mt-2 text-sm text-muted-foreground">
               We do not publish satisfaction scores or user totals without verified measurement.
             </p>
