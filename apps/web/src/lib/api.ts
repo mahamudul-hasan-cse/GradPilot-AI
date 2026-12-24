@@ -167,6 +167,9 @@ export type MatchedScholarship = {
     match_category: string;
   };
   explanation: string;
+  fit_reasons: string[];
+  gaps: string[];
+  unknowns: string[];
 };
 
 export type ScholarshipRecommendationResponse = {
@@ -298,10 +301,17 @@ export const api = {
   },
 
   scholarships: {
-    list: (params?: { country?: string; q?: string; skip?: number; limit?: number }) => {
+    list: (params?: {
+      country?: string;
+      q?: string;
+      include_expired?: boolean;
+      skip?: number;
+      limit?: number;
+    }) => {
       const search = new URLSearchParams();
       if (params?.country) search.set("country", params.country);
       if (params?.q) search.set("q", params.q);
+      if (params?.include_expired) search.set("include_expired", "true");
       if (params?.skip !== undefined) search.set("skip", String(params.skip));
       if (params?.limit !== undefined) search.set("limit", String(params.limit));
       const query = search.toString();
@@ -421,4 +431,119 @@ export const api = {
         token,
       }),
   },
+
+  sopStudio: {
+    listDocuments: (token: string) => request<SOPDocument[]>("/sop-studio/documents", { token }),
+    createDocument: (
+      token: string,
+      data: {
+        title: string;
+        university_name?: string;
+        program_name?: string;
+        initial_content?: string;
+        target_word_count?: number;
+      },
+    ) => request<SOPDocument>("/sop-studio/documents", { method: "POST", body: data, token }),
+    getDocument: (token: string, id: string) => request<SOPDocument>(`/sop-studio/documents/${id}`, { token }),
+    autosave: (token: string, id: string, content_plain: string) =>
+      request<SOPDocument>(`/sop-studio/documents/${id}/autosave`, {
+        method: "POST",
+        body: { content_html: `<p>${content_plain.replace(/\n\n/g, "</p><p>")}</p>`, content_plain },
+        token,
+      }),
+    feedbackOverview: (token: string) =>
+      request<SOPFeedbackOverview>("/sop-studio/feedback", { token }),
+    createFeedback: (
+      token: string,
+      data: {
+        statement: string;
+        university_name: string;
+        program_name: string;
+        program_details?: string;
+        document_id?: string;
+      },
+    ) =>
+      request<SOPFeedbackResult>("/sop-studio/feedback", {
+        method: "POST",
+        body: data,
+        token,
+      }),
+    deleteFeedback: (token: string, feedbackId: string) =>
+      request<{ message: string }>(`/sop-studio/feedback/${feedbackId}`, {
+        method: "DELETE",
+        token,
+      }),
+    exportDocument: (token: string, id: string, format: "pdf" | "docx" | "markdown") =>
+      request<SOPExportResponse>(`/sop-studio/documents/${id}/export?format=${format}`, {
+        method: "POST",
+        token,
+      }),
+  },
+};
+
+export type SOPExportResponse = {
+  format: string;
+  filename: string;
+  content_base64: string | null;
+  content_text: string | null;
+  mime_type: string;
+};
+
+export type SOPDocument = {
+  id: string;
+  title: string;
+  word_count: number;
+  target_word_count: number;
+  university_name: string | null;
+  program_name: string | null;
+  current_content_plain: string | null;
+  status: string;
+  updated_at: string;
+};
+
+export type SOPFeedbackPoint = {
+  category: string;
+  priority: "high" | "medium" | "low";
+  quote: string;
+  issue: string;
+  suggestion: string;
+};
+
+export type SOPFeedbackUsage = {
+  plan: "free";
+  daily_limit: number;
+  daily_remaining: number;
+  daily_resets_at: string | null;
+  monthly_limit: number;
+  monthly_remaining: number;
+  monthly_resets_at: string | null;
+  remaining: number;
+  limit: number;
+};
+
+export type SOPFeedbackOverview = {
+  ai_available: boolean;
+  ai_use_reminder: string;
+  privacy_notice: string | null;
+  provider: string | null;
+  model: string | null;
+  min_words: number;
+  max_chars: number;
+  usage: SOPFeedbackUsage;
+  reviews: Array<{
+    id: string;
+    university_name: string;
+    program_name: string;
+    word_count: number;
+    point_count: number;
+    created_at: string;
+  }>;
+};
+
+export type SOPFeedbackResult = SOPFeedbackOverview["reviews"][number] & {
+  points: SOPFeedbackPoint[];
+  ai_use_reminder: string;
+  privacy_notice: string | null;
+  provider: string | null;
+  model: string | null;
 };

@@ -10,13 +10,25 @@ from typing import Any
 import httpx
 
 from app.core.config import present_secret, settings
-from app.services.ai.errors import GenerativeAIError
+from app.services.ai.errors import (
+    AINotConfiguredError,
+    AIServiceError,
+    AITimeoutError,
+    GenerativeAIError,
+    service_error_for_status,
+)
 
 logger = logging.getLogger(__name__)
 
 # Retry policy for transient Gemini failures (rate limits / 5xx).
 _MAX_ATTEMPTS = 3
 _BACKOFF_BASE_SECONDS = 1.5
+
+
+def _use_fallback(*, raise_on_failure: bool, use_fallback: bool) -> bool:
+    if raise_on_failure:
+        return False
+    return use_fallback
 
 
 class GeminiService:
@@ -38,12 +50,17 @@ class GeminiService:
         *,
         system: str | None = None,
         temperature: float = 0.2,
+        json_output: bool = False,
+        max_output_tokens: int | None = None,
+        raise_on_failure: bool = False,
         use_fallback: bool = True,
     ) -> str:
+        """Generate text. Strict mode skips fallback when ``raise_on_failure`` or ``use_fallback`` is false."""
+        allow_fallback = _use_fallback(raise_on_failure=raise_on_failure, use_fallback=use_fallback)
         if not self.api_key:
-            if use_fallback:
+            if allow_fallback:
                 return fallback_response(prompt)
-            raise GenerativeAIError("AI provider is not configured")
+            raise AINotConfiguredError("GEMINI_API_KEY is not set")
 
         # The key is passed via header so it never appears in URLs or logs.
         url = (
@@ -58,10 +75,15 @@ class GeminiService:
                 "maxOutputTokens": settings.llm_max_output_tokens,
             },
         }
+        if json_output:
+            payload["generationConfig"]["responseMimeType"] = "application/json"
+        if max_output_tokens:
+            payload["generationConfig"]["maxOutputTokens"] = max_output_tokens
         if system:
             payload["systemInstruction"] = {"parts": [{"text": system}]}
 
         last_status: int | None = None
+        failure = AIServiceError("no response")
         async with httpx.AsyncClient(timeout=60.0) as client:
             for attempt in range(1, _MAX_ATTEMPTS + 1):
                 try:
@@ -75,15 +97,23 @@ class GeminiService:
                     if last_status in (429, 500, 502, 503, 504) and attempt < _MAX_ATTEMPTS:
                         await asyncio.sleep(_BACKOFF_BASE_SECONDS * attempt)
                         continue
-                    logger.warning("Gemini request failed (status %s); using fallback.", last_status)
+                    logger.warning("Gemini request failed (status %s).", last_status)
+                    failure = service_error_for_status(last_status)
+                    break
+                except httpx.TimeoutException as exc:
+                    logger.warning("Gemini request timed out (%s).", type(exc).__name__)
+                    failure = AITimeoutError("provider timed out")
                     break
                 except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
-                    logger.warning("Gemini request error (%s); using fallback.", type(exc).__name__)
+                    logger.warning("Gemini request error (%s).", type(exc).__name__)
+                    failure = AIServiceError(type(exc).__name__)
                     break
 
-        if use_fallback:
+        if allow_fallback:
             return fallback_response(prompt)
-        raise GenerativeAIError("Gemini request failed")
+        if isinstance(failure, GenerativeAIError):
+            raise failure
+        raise GenerativeAIError("Gemini request failed") from failure
 
     async def chat(
         self,

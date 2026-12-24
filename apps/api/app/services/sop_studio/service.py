@@ -55,13 +55,13 @@ from app.schemas.sop_studio import (
 from app.services.digital_twin.aggregator import TwinAggregator
 from app.services.digital_twin.orchestrator import AIOrchestrator
 from app.services.digital_twin.types import TwinEventType
+from app.services.ai.errors import AIServiceError
 from app.services.sop_studio.draft_engine import SOPDraftEngine
 from app.services.sop_studio.export_engine import SOPExportEngine
 from app.services.sop_studio.grammar_engine import SOPGrammarEngine
 from app.services.sop_studio.plagiarism import SOPPlagiarismService
 from app.services.sop_studio.rewrite_engine import SOPRewriteEngine
 from app.services.sop_studio.scoring_engine import SOPScoringEngine
-from app.services.ai.errors import GenerativeAIError
 from app.services.sop_studio.tailoring_engine import SOPTailoringEngine
 from app.services.sop_studio.utils import (
     count_words,
@@ -168,8 +168,7 @@ class SOPStudioService:
         )
 
         doc.word_count = words
-        if not doc.current_version_id:
-            doc.current_version_id = version.id
+        doc.current_version_id = version.id
         await self.doc_repo.update(doc)
         await self._log_history(
             doc.id, user_id, "autosave", version_id=version.id, details={"word_count": words}
@@ -194,11 +193,8 @@ class SOPStudioService:
                 target_word_count=target_words,
                 extra_prompt=request.prompt,
             )
-        except GenerativeAIError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="AI draft generation is temporarily unavailable. Please try again later.",
-            ) from exc
+        except AIServiceError as exc:
+            raise _ai_action_http_error(exc) from exc
         return await self._apply_ai_content(
             doc, user.id, plain, source_action="ai_draft", reason=reason, change_summary="AI draft generated"
         )
@@ -213,11 +209,8 @@ class SOPStudioService:
                 instruction=request.instruction,
                 section=request.section,
             )
-        except GenerativeAIError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="AI rewrite is temporarily unavailable. Please try again later.",
-            ) from exc
+        except AIServiceError as exc:
+            raise _ai_action_http_error(exc) from exc
         return await self._apply_ai_content(
             doc,
             user_id,
@@ -253,11 +246,8 @@ class SOPStudioService:
                 program_name=request.program_name,
                 highlights=request.highlights,
             )
-        except GenerativeAIError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="AI tailoring is temporarily unavailable. Please try again later.",
-            ) from exc
+        except AIServiceError as exc:
+            raise _ai_action_http_error(exc) from exc
         doc.university_name = request.university_name
         doc.program_name = request.program_name
         await self.doc_repo.update(doc)
@@ -281,11 +271,8 @@ class SOPStudioService:
                 provider=request.provider,
                 eligibility_notes=request.eligibility_notes,
             )
-        except GenerativeAIError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="AI tailoring is temporarily unavailable. Please try again later.",
-            ) from exc
+        except AIServiceError as exc:
+            raise _ai_action_http_error(exc) from exc
         doc.scholarship_name = request.scholarship_name
         await self.doc_repo.update(doc)
         return await self._apply_ai_content(
@@ -668,3 +655,14 @@ class SOPStudioService:
 
     def _to_comment_response(self, comment: SOPComment) -> SOPCommentResponse:
         return SOPCommentResponse.model_validate(comment)
+
+
+def _ai_action_http_error(exc: AIServiceError) -> HTTPException:
+    """Never persist fallback text that may echo prompts or profile context."""
+    return HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail=(
+            "AI assistance is unavailable right now. Your document was not changed. "
+            "Try again later when an AI provider is configured."
+        ),
+    )

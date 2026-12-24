@@ -22,6 +22,9 @@ from app.schemas.sop_studio import (
     SOPDocumentUpdate,
     SOPDraftRequest,
     SOPExportResponse,
+    SOPFeedbackOverview,
+    SOPFeedbackRequest,
+    SOPFeedbackResponse,
     SOPGrammarRequest,
     SOPGrammarResponse,
     SOPHistoryResponse,
@@ -35,6 +38,7 @@ from app.schemas.sop_studio import (
     SOPVersionCompareResponse,
     SOPVersionResponse,
 )
+from app.services.sop_studio.feedback_service import SOPFeedbackService
 from app.services.sop_studio.service import SOPStudioService
 
 router = APIRouter(prefix="/sop-studio", tags=["SOP Studio"])
@@ -374,3 +378,50 @@ async def collaboration_heartbeat(
     return await service.collaboration_heartbeat(
         current_user.id, document_id, session_token, cursor_position=cursor_position
     )
+
+
+@router.get("/feedback", response_model=SOPFeedbackOverview)
+async def get_feedback_overview(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=50),
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> SOPFeedbackOverview:
+    """List the user's saved reviews, with their remaining allowance and the input limits."""
+    return await SOPFeedbackService(db).overview(current_user.id, skip=skip, limit=limit)
+
+
+@router.post("/feedback", response_model=SOPFeedbackResponse, status_code=status.HTTP_201_CREATED)
+async def create_feedback(
+    request: SOPFeedbackRequest,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> SOPFeedbackResponse:
+    """
+    **Feedback** on the student's own statement for a target programme.
+
+    Each point quotes the passage it is about. The statement is sent to the AI provider but not
+    saved. Errors: 429 limit reached, 502 unusable answer, 503 AI unavailable, 504 timeout.
+    """
+    return await SOPFeedbackService(db).review(current_user.id, request)
+
+
+@router.get("/feedback/{feedback_id}", response_model=SOPFeedbackResponse)
+async def get_feedback(
+    feedback_id: UUID,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> SOPFeedbackResponse:
+    """Get one saved review."""
+    return await SOPFeedbackService(db).get(current_user.id, feedback_id)
+
+
+@router.delete("/feedback/{feedback_id}", response_model=MessageResponse)
+async def delete_feedback(
+    feedback_id: UUID,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> MessageResponse:
+    """Permanently delete one saved review."""
+    await SOPFeedbackService(db).delete(current_user.id, feedback_id)
+    return MessageResponse(message="Feedback deleted")

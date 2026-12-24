@@ -1,5 +1,6 @@
 """Tests for the Scholarship Matching Engine."""
 
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from types import SimpleNamespace
 
@@ -7,6 +8,11 @@ import pytest
 
 from app.services.recommendation.cache import RecommendationCache
 from app.services.scholarship_recommendation.explainer import ScholarshipExplanationEngine
+from app.services.scholarship_recommendation.eligibility import (
+    canonical_degree_level,
+    nationality_is_eligible,
+    scholarship_is_match_candidate,
+)
 from app.services.scholarship_recommendation.scoring import (
     WEIGHTS,
     EligibilityScoringEngine,
@@ -35,6 +41,8 @@ def _scholarship(**kwargs):
         "eligible_nationalities": None,
         "eligible_majors": ["Computer Science"],
         "is_active": True,
+        "deadline_status": "open",
+        "deadline": None,
     }
     defaults.update(kwargs)
     return SimpleNamespace(**defaults)
@@ -83,6 +91,18 @@ class TestScoringFunctions:
     def test_degree_match(self):
         assert score_degree_match(_profile(degree_level="masters"), _scholarship(degree_level="masters")) == 1.0
 
+    @pytest.mark.parametrize(
+        "student_label",
+        ["MSc", "MSc.", "msc", "Master of Science", "master of science", "MS"],
+    )
+    def test_degree_synonyms_match_masters_catalog(self, student_label):
+        assert canonical_degree_level(student_label) == "masters"
+        score = score_degree_match(
+            _profile(degree_level=student_label),
+            _scholarship(degree_level="masters"),
+        )
+        assert score == 1.0
+
     def test_research_required_without_experience(self):
         assert score_research_match(
             _profile(has_research_experience=False),
@@ -105,6 +125,22 @@ class TestScoringFunctions:
         assert score_nationality_eligibility(
             _profile(nationality="Brazil"),
             _scholarship(eligible_nationalities=["India", "Nigeria"]),
+        ) == 0.0
+
+    def test_nationality_all_wildcard(self):
+        assert score_nationality_eligibility(
+            _profile(nationality="Bangladesh"),
+            _scholarship(eligible_nationalities=["ALL"]),
+        ) == 1.0
+
+    def test_nationality_bd_code_matches_bangladesh(self):
+        assert nationality_is_eligible("Bangladesh", ["BD"]) is True
+
+    def test_nationality_africa_excludes_bangladesh(self):
+        assert nationality_is_eligible("Bangladesh", ["AFRICA"]) is False
+        assert score_nationality_eligibility(
+            _profile(nationality="Bangladesh"),
+            _scholarship(eligible_nationalities=["AFRICA"]),
         ) == 0.0
 
 
@@ -174,6 +210,31 @@ class TestExplainer:
         explanation = ScholarshipExplanationEngine().explain(scholarship, profile, breakdown)
         assert "GPA" in explanation or "gpa" in explanation.lower()
         assert "Match" in explanation or "match" in explanation.lower()
+
+
+class TestExpiredScholarships:
+    def test_closed_scholarship_not_a_candidate(self):
+        scholarship = _scholarship(
+            deadline=date(2026, 10, 20),
+            deadline_status="closed",
+            is_active=False,
+        )
+        assert scholarship_is_match_candidate(scholarship) is False
+
+    def test_past_open_deadline_not_a_candidate(self):
+        scholarship = _scholarship(
+            deadline=date(2020, 1, 1),
+            deadline_status="open",
+            last_checked_at=datetime(2026, 12, 22, tzinfo=timezone.utc),
+        )
+        assert scholarship_is_match_candidate(scholarship) is False
+
+    def test_unannounced_without_deadline_is_candidate(self):
+        scholarship = _scholarship(
+            deadline=None,
+            deadline_status="unannounced",
+        )
+        assert scholarship_is_match_candidate(scholarship) is True
 
 
 class TestScholarshipCache:

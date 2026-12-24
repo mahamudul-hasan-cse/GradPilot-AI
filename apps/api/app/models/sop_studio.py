@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSON
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -80,3 +80,31 @@ class SOPCollaborationSession(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     session_metadata: Mapped[dict[str, Any] | None] = mapped_column("metadata", JSON)
+
+
+class SOPFeedback(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """A saved review. The statement itself is not stored; points keep the short passages they quote."""
+
+    __tablename__ = "sop_feedback"
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    document_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("sop_documents.id", ondelete="CASCADE"), index=True
+    )
+    university_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    program_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    word_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    points: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False)
+    model: Mapped[str | None] = mapped_column(String(200))
+    feedback_metadata: Mapped[dict[str, Any] | None] = mapped_column("metadata", JSON)
+
+
+class AIUsageEvent(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """One AI request by a user. Holds no content, so deleting a review does not reset the limit."""
+
+    __tablename__ = "ai_usage_events"
+    __table_args__ = (Index("ix_ai_usage_events_user_feature_created", "user_id", "feature", "created_at"),)
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    feature: Mapped[str] = mapped_column(String(50), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False)

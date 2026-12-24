@@ -1,4 +1,8 @@
-"""Seed real university and scholarship data into GradPilot database."""
+"""Seed real university and scholarship data into GradPilot database.
+
+Prefer `scripts/import_verified_scholarships.py` for scholarship data (verified sources,
+last-checked timestamps). This seed remains for local university bootstrap only.
+"""
 import asyncio
 import sys
 from pathlib import Path

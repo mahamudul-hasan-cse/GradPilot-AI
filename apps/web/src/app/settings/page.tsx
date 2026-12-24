@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 
+import { FeedbackForm } from "@/components/marketing/feedback-form";
 import { AppShell } from "@/components/layout/app-shell";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,7 +22,11 @@ import {
 function SettingsTabs() {
   const { data: session } = useSession();
   const searchParams = useSearchParams();
-  const defaultTab = searchParams.get("tab") === "notifications" ? "notifications" : "account";
+  const defaultTabParam = searchParams.get("tab");
+  const defaultTab =
+    defaultTabParam === "notifications" || defaultTabParam === "feedback"
+      ? defaultTabParam
+      : "account";
 
   const { data: prefs, isLoading: prefsLoading } = useDeadlineEmailPreferences();
   const { data: preview } = useDeadlineRemindersPreview();
@@ -33,6 +38,7 @@ function SettingsTabs() {
         <TabsTrigger value="account">Account</TabsTrigger>
         <TabsTrigger value="appearance">Appearance</TabsTrigger>
         <TabsTrigger value="notifications">Notifications</TabsTrigger>
+        <TabsTrigger value="feedback">Feedback</TabsTrigger>
       </TabsList>
 
       <TabsContent value="account" className="mt-6 space-y-6">
@@ -70,6 +76,20 @@ function SettingsTabs() {
               <p className="text-sm text-muted-foreground">Toggle between light and dark mode</p>
             </div>
             <ThemeToggle />
+          </CardContent>
+        </Card>
+      </TabsContent>
+
+      <TabsContent value="feedback" className="mt-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Send feedback</CardTitle>
+            <CardDescription>
+              Tell us what to improve. Do not paste transcripts, SOPs, or other personal documents.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FeedbackForm />
           </CardContent>
         </Card>
       </TabsContent>

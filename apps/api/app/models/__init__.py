@@ -18,18 +18,26 @@ from app.models.scholarship_recommendation import ScholarshipRecommendationHisto
 from app.models.saved_scholarship_deadline import SavedScholarshipDeadline
 from app.models.scholarship import Scholarship
 from app.models.sop_studio import (
+    AIUsageEvent,
     SOPCollaborationSession,
     SOPComment,
     SOPDocument,
+    SOPFeedback,
     SOPHistory,
     SOPVersion,
 )
 from app.models.student_profile import StudentProfile
 from app.models.university import Program, University
+from app.models.analytics_event import AnalyticsEvent
+from app.models.product_feedback import ProductFeedback
 from app.models.user import User
+from app.models.waitlist_entry import WaitlistEntry
 
 __all__ = [
     "User",
+    "WaitlistEntry",
+    "ProductFeedback",
+    "AnalyticsEvent",
     "StudentProfile",
     "University",
     "Program",
@@ -64,4 +72,6 @@ __all__ = [
     "SOPComment",
     "SOPHistory",
     "SOPCollaborationSession",
+    "SOPFeedback",
+    "AIUsageEvent",
 ]

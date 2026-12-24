@@ -6,6 +6,7 @@ const protectedRoutes = [
   "/universities",
   "/scholarships",
   "/advisor",
+  "/sop-studio",
   "/planner",
   "/applications",
   "/documents",

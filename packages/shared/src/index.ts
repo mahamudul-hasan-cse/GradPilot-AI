@@ -39,7 +39,20 @@ export type Scholarship = {
   eligibility: string | null;
   deadline: string | null;
   application_url: string | null;
+  source_url: string | null;
+  last_checked_at: string | null;
+  deadline_status: string | null;
+  degree_level: string | null;
+  funding_type: string | null;
+  minimum_gpa: string | null;
+  minimum_ielts: string | null;
+  research_required: boolean;
+  work_experience_required_years: number | null;
+  eligible_nationalities: string[] | null;
+  eligible_majors: string[] | null;
   is_active: boolean;
+  is_expired: boolean;
+  is_stale: boolean;
   created_at: string;
 };
 

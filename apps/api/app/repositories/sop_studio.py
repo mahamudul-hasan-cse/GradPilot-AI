@@ -1,15 +1,19 @@
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.sop_studio import (
+    AIUsageEvent,
     SOPCollaborationSession,
     SOPComment,
     SOPDocument,
+    SOPFeedback,
     SOPHistory,
     SOPVersion,
 )
+from app.models.user import User
 from app.repositories.base import BaseRepository
 
 
@@ -114,3 +118,45 @@ class SOPCollaborationRepository(BaseRepository[SOPCollaborationSession]):
             select(SOPCollaborationSession).where(SOPCollaborationSession.session_token == token)
         )
         return result.scalar_one_or_none()
+
+
+class SOPFeedbackRepository(BaseRepository[SOPFeedback]):
+    def __init__(self, db: AsyncSession):
+        super().__init__(db, SOPFeedback)
+
+    async def get_for_user(self, feedback_id: UUID, user_id: UUID) -> SOPFeedback | None:
+        result = await self.db.execute(
+            select(SOPFeedback).where(SOPFeedback.id == feedback_id, SOPFeedback.user_id == user_id)
+        )
+        return result.scalar_one_or_none()
+
+    async def list_for_user(self, user_id: UUID, *, skip: int = 0, limit: int = 20) -> list[SOPFeedback]:
+        result = await self.db.execute(
+            select(SOPFeedback)
+            .where(SOPFeedback.user_id == user_id)
+            .order_by(SOPFeedback.created_at.desc())
+            .offset(skip)
+            .limit(limit)
+        )
+        return list(result.scalars().all())
+
+
+class AIUsageRepository(BaseRepository[AIUsageEvent]):
+    def __init__(self, db: AsyncSession):
+        super().__init__(db, AIUsageEvent)
+
+    async def lock_user(self, user_id: UUID) -> None:
+        """Serialize this user's limit checks until the transaction ends."""
+        await self.db.execute(select(User.id).where(User.id == user_id).with_for_update(key_share=True))
+
+    async def list_since(self, user_id: UUID, feature: str, since: datetime) -> list[AIUsageEvent]:
+        result = await self.db.execute(
+            select(AIUsageEvent)
+            .where(
+                AIUsageEvent.user_id == user_id,
+                AIUsageEvent.feature == feature,
+                AIUsageEvent.created_at > since,
+            )
+            .order_by(AIUsageEvent.created_at)
+        )
+        return list(result.scalars().all())

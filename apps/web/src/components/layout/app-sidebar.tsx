@@ -10,6 +10,7 @@ import {
   GitBranch,
   GraduationCap,
   LayoutDashboard,
+  PenLine,
   Settings,
   Sparkles,
   User,
@@ -37,6 +38,7 @@ const ICONS = {
   Bell,
   CalendarCheck,
   Settings,
+  PenLine,
 } as const;
 
 export function AppSidebar() {

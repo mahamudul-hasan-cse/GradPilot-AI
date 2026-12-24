@@ -8,6 +8,32 @@ from abc import ABC, abstractmethod
 from app.services.document_intelligence.types import OCRResult
 
 
+class OCRUnreadableError(Exception):
+    """Raised when no trustworthy text can be extracted from the file bytes."""
+
+
+_MIN_EXTRACTED_TEXT_CHARS = 20
+_PRINTABLE_RATIO_MIN = 0.85
+
+
+def _clean_extracted_text(text: str) -> str:
+    """Strip NUL and other control characters that break Postgres text fields."""
+
+    without_nul = text.replace("\x00", "")
+    return re.sub(r"[\x01-\x08\x0b\x0c\x0e-\x1f\x7f]", " ", without_nul).strip()
+
+
+def _text_from_utf8_bytes(content: bytes) -> str:
+    decoded = content.decode("utf-8", errors="ignore")
+    cleaned = _clean_extracted_text(decoded)
+    if len(cleaned) < _MIN_EXTRACTED_TEXT_CHARS:
+        return ""
+    printable = sum(1 for ch in cleaned if ch.isprintable() or ch in "\n\t")
+    if printable / max(len(cleaned), 1) < _PRINTABLE_RATIO_MIN:
+        return ""
+    return cleaned
+
+
 class OCRProvider(ABC):
     provider_name: str
 
@@ -17,85 +43,41 @@ class OCRProvider(ABC):
 
 
 class FallbackOCRProvider(OCRProvider):
-    """Dev/test OCR — extracts embedded text patterns or generates structured hints from filename."""
+    """Development OCR — reads embedded UTF-8 text only; never invents document fields."""
 
     provider_name = "fallback"
 
     async def extract_text(self, *, content: bytes, file_name: str, mime_type: str | None) -> OCRResult:
-        text_from_bytes = ""
-        try:
-            text_from_bytes = content.decode("utf-8", errors="ignore").strip()
-        except Exception:
-            pass
-
-        if len(text_from_bytes) < 20:
-            text_from_bytes = self._synthetic_text_from_filename(file_name)
-
-        return OCRResult(raw_text=text_from_bytes, provider=self.provider_name, confidence=0.65)
-
-    def _synthetic_text_from_filename(self, file_name: str) -> str:
-        lower = file_name.lower()
-        if "passport" in lower:
-            return (
-                "PASSPORT\nName: Jane Doe\nPassport No: P12345678\nNationality: Indian\n"
-                "Date of Birth: 15/03/1998\nDate of Expiry: 14/03/2028"
+        text = _text_from_utf8_bytes(content)
+        if not text:
+            raise OCRUnreadableError(
+                "Could not read text from this file. Upload a readable PDF export or a plain-text sample; "
+                "scanned images require a configured OCR engine (DOCUMENT_OCR_PROVIDER=tesseract)."
             )
-        if "ielts" in lower or "trf" in lower:
-            return (
-                "IELTS Test Report Form\nCandidate: Jane Doe\nOverall Band Score: 7.5\n"
-                "Listening: 8.0 Reading: 7.5 Writing: 7.0 Speaking: 7.0\nTest Date: 12/01/2025"
-            )
-        if "transcript" in lower:
-            return (
-                "Official Transcript\nInstitution: State University\nDegree: BSc Computer Science\n"
-                "CGPA: 3.65/4.0\nCourses: Data Structures, Algorithms, Machine Learning"
-            )
-        if "cv" in lower or "resume" in lower:
-            return (
-                "CURRICULUM VITAE\nJane Doe\nSkills: Python, React, SQL, AWS\n"
-                "Experience: Software Engineer at TechCorp 2022-2024\n"
-                "Education: BSc Computer Science, State University"
-            )
-        if "sop" in lower:
-            return (
-                "Statement of Purpose\nTarget Program: MSc Computer Science\n"
-                "University: MIT\nWord Count: 750\nThemes: AI research, career goals"
-            )
-        if "gre" in lower:
-            return "GRE Score Report\nVerbal: 160 Quantitative: 165 Analytical Writing: 4.5 Test Date: 05/2024"
-        if "toefl" in lower:
-            return "TOEFL iBT\nTotal: 105 Reading: 28 Listening: 27 Speaking: 24 Writing: 26 Test Date: 03/2025"
-        if "lor" in lower or "recommendation" in lower:
-            return (
-                "Letter of Recommendation\nRecommender: Dr. Smith, Professor\n"
-                "Institution: State University\nRelationship: Research Advisor"
-            )
-        return f"Document: {file_name}\nExtracted placeholder text for processing pipeline."
+        return OCRResult(raw_text=text, provider=self.provider_name, confidence=0.55)
 
 
 class TesseractOCRProvider(OCRProvider):
-    """Placeholder for Tesseract integration — falls back if pytesseract unavailable."""
+    """Tesseract integration when optional dependencies are installed."""
 
     provider_name = "tesseract"
 
-    def __init__(self) -> None:
-        self._fallback = FallbackOCRProvider()
-
     async def extract_text(self, *, content: bytes, file_name: str, mime_type: str | None) -> OCRResult:
         try:
-            import pytesseract  # type: ignore[import-untyped]
-            from PIL import Image
             import io
 
+            import pytesseract  # type: ignore[import-untyped]
+            from PIL import Image
+
             image = Image.open(io.BytesIO(content))
-            text = pytesseract.image_to_string(image)
-            if text.strip():
-                return OCRResult(raw_text=text.strip(), provider=self.provider_name, confidence=0.80)
+            text = _clean_extracted_text(pytesseract.image_to_string(image))
+            if len(text) >= _MIN_EXTRACTED_TEXT_CHARS:
+                return OCRResult(raw_text=text, provider=self.provider_name, confidence=0.80)
         except Exception:
             pass
-        result = await self._fallback.extract_text(content=content, file_name=file_name, mime_type=mime_type)
-        result.provider = "tesseract_fallback"
-        return result
+        raise OCRUnreadableError(
+            "Tesseract could not extract text from this image. Check image quality or upload a text-based PDF."
+        )
 
 
 def get_ocr_provider(provider: str = "fallback") -> OCRProvider:

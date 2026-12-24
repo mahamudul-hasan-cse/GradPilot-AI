@@ -150,7 +150,7 @@ class TestPromptManager:
     def test_builds_user_prompt(self):
         pm = PromptManager()
         prompt = pm.build_user_prompt(context="Some context", question="What visa do I need?")
-        assert "Context:" in prompt
+        assert "Verified context:" in prompt
         assert "What visa do I need?" in prompt
         assert "[Source N]" in prompt or "citations" in prompt.lower()
 

@@ -170,10 +170,24 @@ class Settings(BaseSettings):
     llm_max_output_tokens: int = Field(default=4096, alias="LLM_MAX_OUTPUT_TOKENS")
     sop_max_plaintext_chars: int = Field(default=50000, alias="SOP_MAX_PLAINTEXT_CHARS")
 
+    # Successful SOP reviews per user in a rolling 24 hours. Attempts, including failures, are capped at 3x.
+    sop_feedback_daily_limit: int = Field(default=3, ge=1, alias="SOP_FEEDBACK_DAILY_LIMIT")
+    sop_feedback_monthly_limit: int = Field(default=15, ge=1, alias="SOP_FEEDBACK_MONTHLY_LIMIT")
+    sop_feedback_timeout_seconds: float = Field(default=60.0, gt=0, alias="SOP_FEEDBACK_TIMEOUT_SECONDS")
+    sop_feedback_dev_mock: bool = Field(default=False, alias="SOP_FEEDBACK_DEV_MOCK")
+
     document_upload_dir: str = Field(default="uploads", validation_alias=AliasChoices("UPLOAD_DIR", "DOCUMENT_UPLOAD_DIR"))
     document_ocr_provider: str = Field(default="fallback", alias="DOCUMENT_OCR_PROVIDER")
-    # "blob" is reserved for Azure Blob storage (not implemented yet; falls back to local).
+    document_max_upload_bytes: int = Field(default=10 * 1024 * 1024, alias="DOCUMENT_MAX_UPLOAD_BYTES")
     upload_backend: Literal["local", "blob"] = Field(default="local", alias="UPLOAD_BACKEND")
+    azure_storage_connection_string: str | None = Field(default=None, alias="AZURE_STORAGE_CONNECTION_STRING")
+    azure_storage_upload_container: str = Field(
+        default="gradpilot-uploads",
+        alias="AZURE_STORAGE_UPLOAD_CONTAINER",
+    )
+
+    public_analytics_enabled: bool = Field(default=True, alias="PUBLIC_ANALYTICS_ENABLED")
+    public_feedback_enabled: bool = Field(default=True, alias="PUBLIC_FEEDBACK_ENABLED")
 
     @field_validator("cors_origins", mode="before")
     @classmethod

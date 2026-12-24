@@ -19,11 +19,16 @@ from app.schemas.scholarship_recommendation import (
     ScholarshipScoreDetail,
 )
 from app.services.recommendation.cache import RecommendationCache
+from app.services.scholarship_recommendation.eligibility import (
+    nationality_is_eligible,
+    scholarship_is_match_candidate,
+)
 from app.services.scholarship_recommendation.explainer import ScholarshipExplanationEngine
 from app.services.scholarship_recommendation.scoring import (
     WEIGHTS,
     EligibilityScoringEngine,
     ScholarshipStudentProfile,
+    score_nationality_eligibility,
 )
 
 
@@ -84,9 +89,16 @@ class ScholarshipRecommendationService:
         matches: list[MatchedScholarship] = []
 
         for scholarship, breakdown in scored_batch:
+            if not scholarship_is_match_candidate(scholarship):
+                continue
+            if nationality_is_eligible(profile.nationality, scholarship.eligible_nationalities) is False:
+                continue
+            if score_nationality_eligibility(profile, scholarship) <= 0:
+                continue
             if breakdown.scholarship_score < request.min_score:
                 continue
             explanation = self.explainer.explain(scholarship, profile, breakdown)
+            fit_reasons, gaps, unknowns = self.explainer.structured(scholarship, profile)
             matches.append(
                 MatchedScholarship(
                     scholarship=ScholarshipResponse.model_validate(scholarship),
@@ -102,6 +114,9 @@ class ScholarshipRecommendationService:
                         match_category=breakdown.match_category,
                     ),
                     explanation=explanation,
+                    fit_reasons=fit_reasons,
+                    gaps=gaps,
+                    unknowns=unknowns,
                 )
             )
 

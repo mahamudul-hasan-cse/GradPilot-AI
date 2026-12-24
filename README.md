@@ -16,8 +16,8 @@ Runs locally with **Python + FastAPI**, **Next.js**, **PostgreSQL**, and **OpenR
 | Area | What students can do |
 |------|----------------------|
 | **Profile** | Save GPA, IELTS, field of study, goals; get readiness scores |
-| **Universities** | Search 35+ real universities, filter by country, view details |
-| **Scholarships** | Browse 40+ real scholarships with funding type and deadlines |
+| **Universities** | Search the bundled catalog (36 universities in the default seed dataset; live DB count when seeded) |
+| **Scholarships** | Browse the bundled catalog (41 scholarships in the default seed dataset; live DB count when seeded) |
 | **AI Advisor** | Chat with AI-powered study abroad guidance (OpenRouter or Gemini) |
 | **Planner** | Personalized tasks linked to profile scores |
 | **Timeline** | Visual journey of profile, documents, and application events |
@@ -162,6 +162,8 @@ For a step-by-step walkthrough see [docs/STARTUP_GUIDE.md](docs/STARTUP_GUIDE.md
 | `GEMINI_MODEL` | No | Default: `gemini-2.5-flash` |
 | `CORS_ORIGINS` | No | Allowed frontend origins |
 | `NEXT_PUBLIC_API_URL` | Yes | Backend URL for frontend (in `.env.local`) |
+| `PUBLIC_ANALYTICS_ENABLED` | No | Store anonymous launch analytics events (default `true`) |
+| `PUBLIC_FEEDBACK_ENABLED` | No | Accept in-app product feedback (default `true`) |
 
 Full template: [.env.example](.env.example)
 

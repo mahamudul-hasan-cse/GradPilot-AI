@@ -1,18 +1,23 @@
-"""Redis-backed rate limiting with an in-process fallback."""
+"""Redis-backed rate limiting with in-process fallback for sync public endpoints."""
 
 from __future__ import annotations
 
 import asyncio
+import threading
 import time
-from collections import defaultdict
+from collections import defaultdict, deque
 from dataclasses import dataclass
 
 import redis.asyncio as redis
+from fastapi import HTTPException, Request, status
 
 from app.core.config import settings
 
 _MEMORY_LOCK = asyncio.Lock()
 _MEMORY_BUCKETS: dict[str, list[float]] = defaultdict(list)
+
+_LOCK = threading.Lock()
+_HITS: dict[str, deque[float]] = defaultdict(deque)
 
 
 @dataclass
@@ -96,3 +101,30 @@ def get_rate_limiter() -> RateLimiter:
     if _limiter_singleton is None:
         _limiter_singleton = RateLimiter()
     return _limiter_singleton
+
+
+def client_key(request: Request, *, prefix: str) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    host = forwarded or (request.client.host if request.client else "unknown")
+    return f"{prefix}:{host}"
+
+
+def enforce_rate_limit(request: Request, *, prefix: str, max_requests: int, window_seconds: int) -> None:
+    key = client_key(request, prefix=prefix)
+    now = time.monotonic()
+    cutoff = now - window_seconds
+    with _LOCK:
+        bucket = _HITS[key]
+        while bucket and bucket[0] < cutoff:
+            bucket.popleft()
+        if len(bucket) >= max_requests:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many requests. Please try again later.",
+            )
+        bucket.append(now)
+
+
+def reset_rate_limits_for_tests() -> None:
+    with _LOCK:
+        _HITS.clear()

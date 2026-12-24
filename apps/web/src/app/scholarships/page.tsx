@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Award, Calendar, ExternalLink, Globe, Search, SlidersHorizontal, Wallet, X } from "lucide-react";
+import { AlertTriangle, Award, Calendar, ExternalLink, Globe, Search, SlidersHorizontal, Wallet, X } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -35,8 +35,36 @@ function fundingBadge(type: string | null | undefined) {
   return null;
 }
 
+function deadlineLabel(s: Scholarship) {
+  if (s.deadline_status === "unannounced") return "Deadline not announced";
+  if (s.deadline_status === "expected") return "Expected window (verify official site)";
+  if (s.deadline) {
+    return new Date(s.deadline).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+  return null;
+}
+
+function verificationBadges(s: Scholarship) {
+  const badges = [];
+  if (s.is_expired) {
+    badges.push(<Badge key="expired" variant="destructive" className="text-xs">Closed / expired</Badge>);
+  }
+  if (s.deadline_status === "unannounced") {
+    badges.push(<Badge key="unannounced" variant="outline" className="text-xs">Dates TBA</Badge>);
+  }
+  if (s.is_stale) {
+    badges.push(
+      <Badge key="stale" variant="outline" className="text-xs gap-1 border-amber-400 text-amber-800 dark:text-amber-200">
+        <AlertTriangle className="h-2.5 w-2.5" aria-hidden />
+        Verify on official site
+      </Badge>,
+    );
+  }
+  return badges;
+}
+
 function ScholarshipCard({ s, onClick }: { s: Scholarship; onClick: () => void }) {
-  const sc = s as any;
+  const deadlineText = deadlineLabel(s);
   return (
     <button type="button" onClick={onClick} className="group w-full text-left" aria-label={`View ${s.title} details`}>
       <Card className="h-full transition-all hover:shadow-md hover:border-primary/30">
@@ -45,13 +73,14 @@ function ScholarshipCard({ s, onClick }: { s: Scholarship; onClick: () => void }
             <CardTitle className="text-sm font-semibold leading-snug line-clamp-2 group-hover:text-primary transition-colors">
               {s.title}
             </CardTitle>
-            {fundingBadge(sc.funding_type)}
+            {fundingBadge(s.funding_type)}
           </div>
           <p className="text-xs text-muted-foreground">{s.provider}</p>
+          <div className="flex flex-wrap gap-1">{verificationBadges(s)}</div>
         </CardHeader>
         <CardContent className="space-y-2.5">
-          {sc.description && (
-            <p className="text-xs text-muted-foreground line-clamp-2">{sc.description}</p>
+          {s.description && (
+            <p className="text-xs text-muted-foreground line-clamp-2">{s.description}</p>
           )}
           <div className="flex flex-wrap gap-1.5">
             {s.amount && (
@@ -66,15 +95,15 @@ function ScholarshipCard({ s, onClick }: { s: Scholarship; onClick: () => void }
                 {s.country}
               </Badge>
             )}
-            {sc.degree_level && (
+            {s.degree_level && (
               <Badge variant="outline" className="text-xs capitalize">
-                {sc.degree_level}
+                {s.degree_level}
               </Badge>
             )}
-            {s.deadline && (
+            {deadlineText && (
               <Badge variant="outline" className="text-xs gap-1">
                 <Calendar className="h-2.5 w-2.5" />
-                {new Date(s.deadline).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                {deadlineText}
               </Badge>
             )}
           </div>
@@ -91,9 +120,11 @@ function ScholarshipModal({ s, open, onClose }: { s: Scholarship | null; open: b
   const removeSaved = useRemoveSavedScholarshipDeadline();
 
   if (!s) return null;
-  const sc = s as any;
+  const deadlineText = deadlineLabel(s);
+  const checkedText = s.last_checked_at
+    ? new Date(s.last_checked_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
+    : null;
   const isSaved = saved?.some((row) => row.scholarship_id === s.id) ?? false;
-
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-lg">
@@ -102,7 +133,14 @@ function ScholarshipModal({ s, open, onClose }: { s: Scholarship | null; open: b
           <DialogDescription>{s.provider}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4 text-sm">
-          {sc.description && <p className="text-muted-foreground">{sc.description}</p>}
+          <div className="flex flex-wrap gap-1.5">{verificationBadges(s)}</div>
+          {s.description && <p className="text-muted-foreground">{s.description}</p>}
+          {s.is_stale && (
+            <p className="text-xs text-amber-700 dark:text-amber-300 flex items-start gap-1.5">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden />
+              This entry has not been re-checked recently. Confirm the deadline and eligibility on the official source before applying.
+            </p>
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             {s.amount && (
@@ -117,32 +155,51 @@ function ScholarshipModal({ s, open, onClose }: { s: Scholarship | null; open: b
                 <p className="font-semibold">{s.country}</p>
               </div>
             )}
-            {sc.degree_level && (
+            {s.degree_level && (
               <div className="rounded-lg border p-3">
                 <p className="text-xs text-muted-foreground mb-1">Degree Level</p>
-                <p className="font-semibold capitalize">{sc.degree_level}</p>
+                <p className="font-semibold capitalize">{s.degree_level}</p>
               </div>
             )}
-            {s.deadline && (
+            {deadlineText && (
               <div className="rounded-lg border p-3">
                 <p className="text-xs text-muted-foreground mb-1">Application Deadline</p>
-                <p className="font-semibold">{new Date(s.deadline).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
+                <p className="font-semibold">{deadlineText}</p>
+              </div>
+            )}
+            {checkedText && (
+              <div className="rounded-lg border p-3 col-span-2">
+                <p className="text-xs text-muted-foreground mb-1">Data last checked</p>
+                <p className="font-semibold">{checkedText}</p>
               </div>
             )}
           </div>
 
-          {sc.eligibility && (
+          {(s.minimum_gpa || s.minimum_ielts || (s.work_experience_required_years != null)) && (
             <div>
-              <p className="mb-1.5 text-xs font-medium text-muted-foreground">Eligibility Requirements</p>
-              <p className="text-sm">{sc.eligibility}</p>
+              <p className="mb-1.5 text-xs font-medium text-muted-foreground">Structured eligibility</p>
+              <ul className="text-sm space-y-0.5 list-disc pl-4">
+                {s.minimum_gpa && <li>Minimum GPA / CGPA: {s.minimum_gpa}</li>}
+                {s.minimum_ielts && <li>Minimum IELTS: {s.minimum_ielts}</li>}
+                {s.work_experience_required_years != null && (
+                  <li>Work experience: {s.work_experience_required_years}+ years</li>
+                )}
+              </ul>
             </div>
           )}
 
-          {sc.funding_type && (
+          {s.eligibility && (
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-muted-foreground">Eligibility Requirements</p>
+              <p className="text-sm">{s.eligibility}</p>
+            </div>
+          )}
+
+          {s.funding_type && (
             <div className="flex items-center gap-2">
-              {fundingBadge(sc.funding_type)}
+              {fundingBadge(s.funding_type)}
               <span className="text-xs text-muted-foreground">
-                {sc.funding_type === "full" ? "Covers tuition + living expenses" : "Partial tuition support"}
+                {s.funding_type === "full" ? "Covers tuition + living expenses" : "Partial tuition support"}
               </span>
             </div>
           )}
@@ -172,14 +229,24 @@ function ScholarshipModal({ s, open, onClose }: { s: Scholarship | null; open: b
             </div>
           )}
 
-          {sc.application_url && (
-            <Button asChild className="w-full gap-2">
-              <a href={sc.application_url} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="h-4 w-4" />
-                Apply Now
-              </a>
-            </Button>
-          )}
+          <div className="flex flex-col gap-2">
+            {s.source_url && (
+              <Button asChild variant="outline" className="w-full gap-2">
+                <a href={s.source_url} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="h-4 w-4" />
+                  Official source
+                </a>
+              </Button>
+            )}
+            {s.application_url && (
+              <Button asChild className="w-full gap-2">
+                <a href={s.application_url} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="h-4 w-4" />
+                  Apply now
+                </a>
+              </Button>
+            )}
+          </div>
         </div>
       </DialogContent>
     </Dialog>
@@ -192,6 +259,7 @@ export default function ScholarshipsPage() {
   const [degreeFilter, setDegreeFilter] = useState("All");
   const [fundingFilter, setFundingFilter] = useState("All");
   const [showFilters, setShowFilters] = useState(false);
+  const [includeExpired, setIncludeExpired] = useState(false);
   const [selected, setSelected] = useState<Scholarship | null>(null);
   const observer = useRef<IntersectionObserver | null>(null);
 
@@ -200,14 +268,13 @@ export default function ScholarshipsPage() {
     return () => clearTimeout(t);
   }, [query]);
 
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useScholarshipsInfinite(search);
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useScholarshipsInfinite(search, includeExpired);
   const allScholarships = data?.pages.flatMap((p) => p.items) ?? [];
 
   // Client-side filter by degree/funding type (API doesn't support these params yet)
   const scholarships = allScholarships.filter((s) => {
-    const sc = s as any;
-    if (degreeFilter !== "All" && sc.degree_level !== degreeFilter) return false;
-    if (fundingFilter !== "All" && sc.funding_type !== fundingFilter) return false;
+    if (degreeFilter !== "All" && s.degree_level !== degreeFilter) return false;
+    if (fundingFilter !== "All" && s.funding_type !== fundingFilter) return false;
     return true;
   });
 
@@ -223,7 +290,8 @@ export default function ScholarshipsPage() {
     [fetchNextPage, hasNextPage, isFetchingNextPage],
   );
 
-  const activeFilters = (degreeFilter !== "All" ? 1 : 0) + (fundingFilter !== "All" ? 1 : 0);
+  const activeFilters =
+    (degreeFilter !== "All" ? 1 : 0) + (fundingFilter !== "All" ? 1 : 0) + (includeExpired ? 1 : 0);
 
   return (
     <AppShell title="Scholarship Explorer" description="Find real funding opportunities worldwide">
@@ -281,6 +349,15 @@ export default function ScholarshipsPage() {
               ))}
             </div>
           </div>
+          <label className="flex items-center gap-2 text-xs cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includeExpired}
+              onChange={(e) => setIncludeExpired(e.target.checked)}
+              className="rounded border-border"
+            />
+            Show closed / expired cycles (for reference)
+          </label>
         </div>
       )}
 
@@ -296,7 +373,7 @@ export default function ScholarshipsPage() {
         <ListSkeleton />
       ) : scholarships.length === 0 ? (
         <EmptyState icon={Award} title="No scholarships found" description="Try adjusting your search or filters."
-          action={(search || activeFilters > 0) ? { label: "Clear all filters", onClick: () => { setQuery(""); setDegreeFilter("All"); setFundingFilter("All"); } } : undefined} />
+          action={(search || activeFilters > 0) ? { label: "Clear all filters", onClick: () => { setQuery(""); setDegreeFilter("All"); setFundingFilter("All"); setIncludeExpired(false); } } : undefined} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {scholarships.map((s, i) => (
