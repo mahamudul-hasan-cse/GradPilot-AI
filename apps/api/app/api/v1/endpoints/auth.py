@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import get_current_active_user
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import (
+    AccountDeletionRequest,
     PasswordResetComplete,
     PasswordResetRequest,
     PasswordResetRequestResponse,
@@ -16,8 +17,9 @@ from app.schemas.auth import (
     UserResponse,
 )
 from app.schemas.common import MessageResponse
+from app.services.account_deletion import AccountDeletionService
 from app.services.auth import AuthService
-from app.services.password_reset import PasswordResetService
+from app.services.password_reset import PasswordResetService, deliver_password_reset
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -72,11 +74,15 @@ async def password_reset_status() -> PasswordResetStatusResponse:
 async def request_password_reset(
     data: PasswordResetRequest,
     request: Request,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ) -> PasswordResetRequestResponse:
     service = PasswordResetService(db)
     client_host = request.client.host if request.client else None
-    return await service.request_reset(data, client_host=client_host)
+    response = await service.request_reset(data, client_host=client_host)
+    if response.email_delivery_available:
+        background_tasks.add_task(deliver_password_reset, data.email)
+    return response
 
 
 @router.post("/password-reset/complete", response_model=MessageResponse)
@@ -89,12 +95,12 @@ async def complete_password_reset(
     return MessageResponse(message="Password updated. You can sign in with your new password.")
 
 
-@router.delete("/account", response_model=MessageResponse)
+@router.post("/account/delete", response_model=MessageResponse)
 async def delete_account(
+    data: AccountDeletionRequest,
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ) -> MessageResponse:
-    """Permanently delete the authenticated user and private uploaded files."""
-    service = AuthService(db)
-    await service.delete_account(current_user)
+    """Permanently delete the signed-in user, their data and their uploaded files."""
+    await AccountDeletionService(db).delete_account(current_user, data)
     return MessageResponse(message="Account deleted")

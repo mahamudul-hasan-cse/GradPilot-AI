@@ -4,11 +4,16 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, devices } from "playwright";
 
+import { catalogLine } from "../src/lib/catalog-line.ts";
+
 const baseUrl = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 const outDir =
   process.env.SCREENSHOT_DIR ??
   "/cursor/stores/bc-01a29a3a-c074-74d5-a567-6a6df9761a84/media/launch-browser-verification";
 mkdirSync(outDir, { recursive: true });
+
+const apiUrl = process.env.API_URL ?? "http://127.0.0.1:8000";
+const catalogStats = await (await fetch(`${apiUrl}/api/v1/public/catalog-stats`)).json();
 
 const banned = [/10K\+/i, /92%/, /\$19/, /\$49/, /thousands of students/i];
 
@@ -40,8 +45,7 @@ async function runViewport(browser, device, prefix) {
   const homeText = await visibleText(page);
   try {
     assert.match(homeText, /free at launch/i);
-    assert.match(homeText, /36 universities/i);
-    assert.match(homeText, /49 scholarships/i);
+    assert.ok(homeText.includes(catalogLine(catalogStats)), "homepage counts must match the API");
     assertNoBanned(homeText, "homepage");
     record(`${prefix} homepage`, true, "Free launch + catalog counts, no banned claims");
   } catch (e) {

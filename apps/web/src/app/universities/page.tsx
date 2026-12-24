@@ -221,6 +221,7 @@ export default function UniversitiesPage() {
   );
 
   const universities = data?.pages.flatMap((p) => p.items) ?? [];
+  const total = data?.pages.at(-1)?.total ?? 0;
 
   return (
     <AppShell
@@ -289,7 +290,7 @@ export default function UniversitiesPage() {
       {/* Results summary */}
       {!isLoading && universities.length > 0 && (
         <p className="mb-4 text-sm text-muted-foreground">
-          {universities.length} {universities.length === 1 ? "university" : "universities"} found
+          {total} {total === 1 ? "university" : "universities"} found
           {country && ` in ${country}`}
           {search && ` matching "${search}"`}
           {" · "}

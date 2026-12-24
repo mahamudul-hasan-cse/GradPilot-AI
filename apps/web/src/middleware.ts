@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { DELETED_USER_COOKIE } from "@/lib/deleted-session";
 
 const protectedRoutes = [
   "/dashboard",
@@ -35,7 +36,8 @@ export default auth((req) => {
   );
 
   const sessionExpired = req.auth?.expires ? new Date(req.auth.expires).getTime() <= Date.now() : false;
-  const sessionInvalid = req.auth?.error === "RefreshAccessTokenError";
+  const accountDeleted = !!req.auth && req.cookies.get(DELETED_USER_COOKIE)?.value === req.auth.user.id;
+  const sessionInvalid = req.auth?.error === "RefreshAccessTokenError" || accountDeleted;
 
   if (isProtected && (!req.auth || sessionExpired || sessionInvalid)) {
     const loginUrl = new URL("/login", req.nextUrl.origin);
@@ -58,7 +60,7 @@ export default auth((req) => {
   // If there is a RefreshAccessTokenError the session exists but is broken —
   // letting the user stay on /login breaks the redirect loop and lets them
   // re-authenticate cleanly.
-  if ((pathname === "/login" || pathname === "/register") && req.auth && !req.auth.error) {
+  if ((pathname === "/login" || pathname === "/register") && req.auth && !sessionInvalid) {
     return Response.redirect(new URL("/dashboard", req.nextUrl.origin));
   }
 });

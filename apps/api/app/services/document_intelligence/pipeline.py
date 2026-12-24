@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -141,7 +142,7 @@ class DocumentPipeline:
         return await self.job_repo.create(job)
 
     async def _load_content(self, doc: DocumentUpload) -> bytes:
-        content = get_upload_storage().load(doc.user_id, doc.file_url)
+        content = await asyncio.to_thread(get_upload_storage().load, doc.user_id, doc.file_url)
         if content is not None:
             return content
         raise OCRUnreadableError(

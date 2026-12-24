@@ -16,8 +16,8 @@ Runs locally with **Python + FastAPI**, **Next.js**, **PostgreSQL**, and **OpenR
 | Area | What students can do |
 |------|----------------------|
 | **Profile** | Save GPA, IELTS, field of study, goals; get readiness scores |
-| **Universities** | Search the bundled catalog (36 universities in the default seed dataset; live DB count when seeded) |
-| **Scholarships** | Browse the bundled catalog (41 scholarships in the default seed dataset; live DB count when seeded) |
+| **Universities** | Search the bundled catalog (36 universities in the default seed dataset) |
+| **Scholarships** | Browse the bundled catalog (open rounds first, then upcoming, then dates not announced; the landing page counts only open ones) |
 | **AI Advisor** | Chat with AI-powered study abroad guidance (OpenRouter or Gemini) |
 | **Planner** | Personalized tasks linked to profile scores |
 | **Timeline** | Visual journey of profile, documents, and application events |
@@ -209,6 +209,9 @@ alembic upgrade head
 cd apps/api
 pytest
 ```
+
+The account deletion tests need a local Postgres server and are skipped without one. They create and drop their own
+database: `TEST_DATABASE_URL=postgresql://user:password@localhost:5432/postgres pytest`.
 
 **Frontend lint**
 

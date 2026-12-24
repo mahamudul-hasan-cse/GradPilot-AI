@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import get_current_active_user
+from app.core.email_delivery import email_delivery_limited
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.notifications import (
@@ -23,6 +24,7 @@ async def get_deadline_email_preferences(
 ) -> DeadlineEmailPreferencesResponse:
     return DeadlineEmailPreferencesResponse(
         deadline_email_reminders_enabled=current_user.deadline_email_reminders_enabled,
+        email_delivery_limited=email_delivery_limited(),
     )
 
 
@@ -36,6 +38,7 @@ async def update_deadline_email_preferences(
     updated = await service.set_opt_in(current_user, enabled=data.deadline_email_reminders_enabled)
     return DeadlineEmailPreferencesResponse(
         deadline_email_reminders_enabled=updated.deadline_email_reminders_enabled,
+        email_delivery_limited=email_delivery_limited(),
     )
 
 

@@ -193,7 +193,7 @@ class AzureBlobUploadStorage(UploadStorage):
         if owner != user_id:
             return
         try:
-            self._container_client.delete_blob(self._blob_name(user_id, object_name))
+            self._container_client.delete_blob(self._blob_name(user_id, object_name), delete_snapshots="include")
         except self._ResourceNotFoundError:
             pass
 
@@ -201,7 +201,7 @@ class AzureBlobUploadStorage(UploadStorage):
         prefix = f"{user_id}/"
         for blob in self._container_client.list_blobs(name_starts_with=prefix):
             try:
-                self._container_client.delete_blob(blob.name)
+                self._container_client.delete_blob(blob.name, delete_snapshots="include")
             except self._ResourceNotFoundError:
                 pass
 

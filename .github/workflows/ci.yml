@@ -58,6 +58,8 @@ jobs:
         run: npm run lint --workspace=web
       - name: Typecheck
         run: npx tsc --noEmit --project apps/web
+      - name: Unit checks
+        run: npm run test:units --workspace=web
       - name: Build
         run: npm run build --workspace=web
         env:

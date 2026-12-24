@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -28,6 +29,7 @@ class RefreshTokenRequest(BaseModel):
 
 class PasswordResetStatusResponse(BaseModel):
     email_delivery_available: bool
+    email_delivery_limited: bool = False
 
 
 class PasswordResetRequest(BaseModel):
@@ -37,11 +39,17 @@ class PasswordResetRequest(BaseModel):
 class PasswordResetRequestResponse(BaseModel):
     message: str
     email_delivery_available: bool
+    email_delivery_limited: bool = False
 
 
 class PasswordResetComplete(BaseModel):
     token: str = Field(min_length=1, max_length=512)
     password: str = Field(min_length=8, max_length=128)
+
+
+class AccountDeletionRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    confirmation: Literal["DELETE"]
 
 
 class UserResponse(BaseModel):
