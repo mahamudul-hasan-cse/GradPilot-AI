@@ -21,7 +21,12 @@ const adminRoutes = ["/admin"];
 export default auth((req) => {
   const { pathname } = req.nextUrl;
 
-  if (pathname === "/unsubscribe" || pathname.startsWith("/unsubscribe/")) {
+  if (
+    pathname === "/unsubscribe" ||
+    pathname.startsWith("/unsubscribe/") ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password"
+  ) {
     return;
   }
 

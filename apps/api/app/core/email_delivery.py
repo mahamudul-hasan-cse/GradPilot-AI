@@ -17,6 +17,14 @@ class EmailNotConfiguredError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class PasswordResetEmail:
+    to_email: str
+    student_name: str
+    reset_url: str
+    expires_minutes: int
+
+
+@dataclass(frozen=True)
 class DeadlineReminderEmail:
     to_email: str
     student_name: str
@@ -43,6 +51,58 @@ def require_email_provider() -> None:
             "Email provider is not configured. Set EMAIL_PROVIDER, EMAIL_FROM_ADDRESS, "
             "and the provider API key (e.g. RESEND_API_KEY) before processing reminders."
         )
+
+
+async def send_password_reset_email(payload: PasswordResetEmail) -> None:
+    """Send a password reset link. Raises EmailNotConfiguredError if provider is missing."""
+
+    require_email_provider()
+    provider = (settings.email_provider or "").strip().lower()
+    if provider == "resend":
+        await _send_password_reset_via_resend(payload)
+        return
+    raise EmailNotConfiguredError(f"Unsupported EMAIL_PROVIDER value: {settings.email_provider!r}")
+
+
+async def _send_password_reset_via_resend(payload: PasswordResetEmail) -> None:
+    api_key = present_secret(settings.resend_api_key)
+    from_addr = (settings.email_from_address or "").strip()
+    assert api_key and from_addr
+
+    subject = "Reset your GradPilot password"
+    body_text = (
+        f"Hi {payload.student_name},\n\n"
+        f"We received a request to reset your GradPilot password. "
+        f"Open this link to choose a new password (expires in {payload.expires_minutes} minutes):\n\n"
+        f"{payload.reset_url}\n\n"
+        "If you did not request this, you can ignore this email.\n"
+    )
+    body_html = (
+        f"<p>Hi {payload.student_name},</p>"
+        f"<p>We received a request to reset your GradPilot password. "
+        f"This link expires in <strong>{payload.expires_minutes} minutes</strong>.</p>"
+        f'<p><a href="{payload.reset_url}">Reset your password</a></p>'
+        f"<p>If you did not request this, you can ignore this email.</p>"
+    )
+
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        response = await client.post(
+            "https://api.resend.com/emails",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "from": from_addr,
+                "to": [payload.to_email],
+                "subject": subject,
+                "text": body_text,
+                "html": body_html,
+            },
+        )
+        if response.status_code >= 400:
+            logger.error("Resend API error status=%s body=%s", response.status_code, response.text[:500])
+            response.raise_for_status()
 
 
 async def send_deadline_reminder_email(payload: DeadlineReminderEmail) -> None:
