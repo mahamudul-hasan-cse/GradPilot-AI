@@ -26,6 +26,24 @@ class RefreshTokenRequest(BaseModel):
     refresh_token: str
 
 
+class PasswordResetStatusResponse(BaseModel):
+    email_delivery_available: bool
+
+
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetRequestResponse(BaseModel):
+    message: str
+    email_delivery_available: bool
+
+
+class PasswordResetComplete(BaseModel):
+    token: str = Field(min_length=1, max_length=512)
+    password: str = Field(min_length=8, max_length=128)
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

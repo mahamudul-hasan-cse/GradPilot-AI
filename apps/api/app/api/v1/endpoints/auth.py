@@ -4,9 +4,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.dependencies import get_current_active_user
 from app.db.session import get_db
 from app.models.user import User
-from app.schemas.auth import RefreshTokenRequest, TokenResponse, UserLogin, UserRegister, UserResponse
+from app.schemas.auth import (
+    PasswordResetComplete,
+    PasswordResetRequest,
+    PasswordResetRequestResponse,
+    PasswordResetStatusResponse,
+    RefreshTokenRequest,
+    TokenResponse,
+    UserLogin,
+    UserRegister,
+    UserResponse,
+)
 from app.schemas.common import MessageResponse
 from app.services.auth import AuthService
+from app.services.password_reset import PasswordResetService
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -50,6 +61,32 @@ async def get_me(
 async def logout() -> MessageResponse:
     # Stateless JWT — client discards tokens; endpoint provided for API symmetry.
     return MessageResponse(message="Successfully logged out")
+
+
+@router.get("/password-reset/status", response_model=PasswordResetStatusResponse)
+async def password_reset_status() -> PasswordResetStatusResponse:
+    return PasswordResetService.status()
+
+
+@router.post("/password-reset/request", response_model=PasswordResetRequestResponse)
+async def request_password_reset(
+    data: PasswordResetRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> PasswordResetRequestResponse:
+    service = PasswordResetService(db)
+    client_host = request.client.host if request.client else None
+    return await service.request_reset(data, client_host=client_host)
+
+
+@router.post("/password-reset/complete", response_model=MessageResponse)
+async def complete_password_reset(
+    data: PasswordResetComplete,
+    db: AsyncSession = Depends(get_db),
+) -> MessageResponse:
+    service = PasswordResetService(db)
+    await service.complete_reset(data)
+    return MessageResponse(message="Password updated. You can sign in with your new password.")
 
 
 @router.delete("/account", response_model=MessageResponse)

@@ -268,6 +268,18 @@ export const api = {
     me: (token: string) => request<User>("/auth/me", { token }),
     refresh: (refresh_token: string) =>
       request<TokenResponse>("/auth/refresh", { method: "POST", body: { refresh_token } }),
+    passwordResetStatus: () =>
+      request<{ email_delivery_available: boolean }>("/auth/password-reset/status"),
+    requestPasswordReset: (email: string) =>
+      request<{ message: string; email_delivery_available: boolean }>("/auth/password-reset/request", {
+        method: "POST",
+        body: { email },
+      }),
+    completePasswordReset: (token: string, password: string) =>
+      request<{ message: string }>("/auth/password-reset/complete", {
+        method: "POST",
+        body: { token, password },
+      }),
   },
 
   profile: {

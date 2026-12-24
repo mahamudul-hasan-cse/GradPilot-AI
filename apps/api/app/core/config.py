@@ -160,6 +160,15 @@ class Settings(BaseSettings):
     )
     auth_login_max_attempts: int = Field(default=10, alias="AUTH_LOGIN_MAX_ATTEMPTS")
     auth_login_rate_window_seconds: int = Field(default=900, alias="AUTH_LOGIN_RATE_WINDOW_SECONDS")
+    auth_password_reset_max_attempts: int = Field(default=5, alias="AUTH_PASSWORD_RESET_MAX_ATTEMPTS")
+    auth_password_reset_rate_window_seconds: int = Field(
+        default=900,
+        alias="AUTH_PASSWORD_RESET_RATE_WINDOW_SECONDS",
+    )
+    auth_password_reset_expire_minutes: int = Field(
+        default=60,
+        alias="AUTH_PASSWORD_RESET_EXPIRE_MINUTES",
+    )
     ai_advisor_daily_limit: int = Field(
         default=3,
         alias="AI_ADVISOR_DAILY_LIMIT",
