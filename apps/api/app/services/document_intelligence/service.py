@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import logging
 import re
-from pathlib import PurePosixPath, PureWindowsPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from uuid import UUID, uuid4
 
 from fastapi import BackgroundTasks, HTTPException, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.models.document_intelligence import SUPPORTED_DOCUMENT_TYPES, DocumentProcessingJob, DocumentUpload
 from app.models.user import User
 from app.repositories.document_intelligence import DocumentJobRepository, DocumentUploadRepository
@@ -22,7 +23,13 @@ from app.schemas.document_intelligence import (
 )
 from app.services.document_intelligence.pipeline import DocumentPipeline
 from app.services.document_intelligence.queue import DocumentProcessingQueue
-from app.services.document_intelligence.storage import get_upload_storage
+from app.services.document_intelligence.storage import (
+    BLOB_URL_PREFIX,
+    LocalUploadStorage,
+    StorageNotConfiguredError,
+    UploadStorage,
+    get_upload_storage,
+)
 from app.services.document_intelligence.upload_policy import read_and_validate_upload
 from app.services.document_intelligence.twin_sync import TwinSyncService
 
@@ -92,7 +99,12 @@ class DocumentIntelligenceService:
             file_size_bytes=len(content),
             status="uploaded",
         )
-        created = await self.doc_repo.create(doc)
+        try:
+            created = await self.doc_repo.create(doc)
+        except Exception:
+            # For example, the account was deleted while this upload was in progress.
+            self.storage.delete(user.id, file_url)
+            raise
         await self.twin_sync.on_document_uploaded(created)
 
         job = DocumentProcessingJob(
@@ -246,11 +258,21 @@ class DocumentIntelligenceService:
         )
 
 
-async def purge_document_storage_for_user(db: AsyncSession, user_id: UUID) -> None:
-    """Delete all stored upload bytes for a user (used before account deletion)."""
+def purge_user_files(user_id: UUID, file_urls: list[str]) -> None:
+    """Delete every stored file for a user. Missing files are fine; any other storage error is raised."""
 
-    repo = DocumentUploadRepository(db)
     storage = get_upload_storage()
-    for file_url in await repo.list_file_urls_for_user(user_id):
-        storage.delete(user_id, file_url)
-    storage.delete_all_for_user(user_id)
+    if isinstance(storage, LocalUploadStorage):
+        if any(url.startswith(BLOB_URL_PREFIX) for url in file_urls):
+            raise StorageNotConfiguredError("Uploads are in blob storage, but this API is using local storage")
+        backends: list[UploadStorage] = [storage]
+    else:
+        backends = [storage]
+        # Uploads made before the switch to blob storage may still be on this host's disk.
+        if Path(settings.document_upload_dir).is_dir():
+            backends.append(LocalUploadStorage(settings.document_upload_dir))
+
+    for backend in backends:
+        for file_url in file_urls:
+            backend.delete(user_id, file_url)
+        backend.delete_all_for_user(user_id)

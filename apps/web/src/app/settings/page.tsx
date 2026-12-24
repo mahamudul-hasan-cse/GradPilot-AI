@@ -7,6 +7,7 @@ import Link from "next/link";
 
 import { FeedbackForm } from "@/components/marketing/feedback-form";
 import { AppShell } from "@/components/layout/app-shell";
+import { DeleteAccountSection } from "@/components/settings/delete-account-section";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -62,6 +63,7 @@ function SettingsTabs() {
             </div>
           </CardContent>
         </Card>
+        <DeleteAccountSection />
       </TabsContent>
 
       <TabsContent value="appearance" className="mt-6">

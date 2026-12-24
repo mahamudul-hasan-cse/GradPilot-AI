@@ -1,6 +1,7 @@
 import type { PaginatedResponse, Scholarship, TokenResponse, University, User } from "@gradpilot/shared";
 
 import { apiErrorMessage } from "./api-error-message";
+import { ACCOUNT_GONE_DETAIL } from "./deleted-session";
 import { getApiV1Url } from "./utils";
 
 export class ApiError extends Error {
@@ -41,6 +42,10 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   if (!response.ok) {
     const errorBody = await response.json().catch(() => ({}));
     if (response.status === 401 && typeof window !== "undefined") {
+      if (errorBody.detail === ACCOUNT_GONE_DETAIL) {
+        window.location.assign("/api/session-ended");
+        throw new ApiError(response.status, errorBody.detail);
+      }
       const callbackUrl = encodeURIComponent(window.location.pathname + window.location.search);
       window.location.assign(`/login?callbackUrl=${callbackUrl}`);
     }
@@ -279,6 +284,12 @@ export const api = {
       request<{ message: string }>("/auth/password-reset/complete", {
         method: "POST",
         body: { token, password },
+      }),
+    deleteAccount: (token: string, currentPassword: string) =>
+      request<{ message: string }>("/auth/account/delete", {
+        method: "POST",
+        body: { current_password: currentPassword, confirmation: "DELETE" },
+        token,
       }),
   },
 

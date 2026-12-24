@@ -5,6 +5,7 @@ from app.core.dependencies import get_current_active_user
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import (
+    AccountDeletionRequest,
     PasswordResetComplete,
     PasswordResetRequest,
     PasswordResetRequestResponse,
@@ -16,6 +17,7 @@ from app.schemas.auth import (
     UserResponse,
 )
 from app.schemas.common import MessageResponse
+from app.services.account_deletion import AccountDeletionService
 from app.services.auth import AuthService
 from app.services.password_reset import PasswordResetService
 
@@ -89,12 +91,12 @@ async def complete_password_reset(
     return MessageResponse(message="Password updated. You can sign in with your new password.")
 
 
-@router.delete("/account", response_model=MessageResponse)
+@router.post("/account/delete", response_model=MessageResponse)
 async def delete_account(
+    data: AccountDeletionRequest,
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ) -> MessageResponse:
-    """Permanently delete the authenticated user and private uploaded files."""
-    service = AuthService(db)
-    await service.delete_account(current_user)
+    """Permanently delete the signed-in user, their data and their uploaded files."""
+    await AccountDeletionService(db).delete_account(current_user, data)
     return MessageResponse(message="Account deleted")
