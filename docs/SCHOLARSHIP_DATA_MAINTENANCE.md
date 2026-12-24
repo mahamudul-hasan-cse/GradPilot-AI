@@ -37,7 +37,7 @@ python scripts/import_scholarship_catalogue.py --apply  # saves the same changes
 
 The import runs in one transaction and never deletes a row. Existing rows keep their ids, so applications and saved deadlines stay attached. A second run reports no changes. Rows that are not in the catalogue are listed and left alone.
 
-To refresh the data, edit the JSON, update `checked_at`, and run the import again. If the number of shown rows changes, update `SEED_SCHOLARSHIP_COUNT`; a test checks it.
+To refresh the data, edit the JSON, update `checked_at`, and run the import again. If the number of shown rows changes, also update `SEED_SCHOLARSHIP_COUNT`, which the landing page falls back to when the database is unavailable.
 
 ## Health check
 

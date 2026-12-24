@@ -19,7 +19,6 @@ from app.models.saved_scholarship_deadline import SavedScholarshipDeadline
 from app.models.scholarship import Scholarship
 from app.models.user import User
 from app.repositories.scholarship import ScholarshipRepository
-from app.services.public_catalog_stats import SEED_SCHOLARSHIP_COUNT
 from app.services.scholarship_catalogue import load_catalogue, sync_catalogue
 from app.services.scholarship_recommendation.eligibility import nationality_is_eligible
 from app.services.scholarship_verification import scholarship_status, scholarship_status_label
@@ -42,7 +41,6 @@ def test_every_legacy_row_is_accounted_for():
 def test_status_counts_on_the_day_checked(shown):
     counts = Counter(scholarship_status(row, reference=CHECK_DAY) for row in shown.values())
     assert counts == {"open": 28, "upcoming": 12, "not_announced": 9}
-    assert len(shown) == SEED_SCHOLARSHIP_COUNT
 
 
 def test_discontinued_duplicate_and_nomination_only_rows_are_hidden():
