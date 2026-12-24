@@ -167,6 +167,9 @@ export type MatchedScholarship = {
     match_category: string;
   };
   explanation: string;
+  fit_reasons: string[];
+  gaps: string[];
+  unknowns: string[];
 };
 
 export type ScholarshipRecommendationResponse = {

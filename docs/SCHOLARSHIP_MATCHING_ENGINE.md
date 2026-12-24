@@ -77,8 +77,10 @@ POST /api/v1/recommendations/scholarships
 | Research Match | 10% |
 | Work Experience Match | 10% |
 
-Nationality eligibility acts as a gate (ineligible nationalities score 0).
+Nationality eligibility acts as a gate (ineligible nationalities are excluded). Structured tokens include `ALL`, ISO-style codes (e.g. `BD`), and regions such as `AFRICA`.
+Degree labels such as `MSc` or `Master of Science` normalize to `masters` for pre-filtering and scoring.
 Major relevance applies a soft adjustment factor.
+Each match includes `fit_reasons`, `gaps`, and `unknowns` derived only from structured scholarship fields.
 
 ## Match Categories
 

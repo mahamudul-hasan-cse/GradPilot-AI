@@ -41,6 +41,12 @@ class MatchedScholarship(BaseModel):
     scholarship: ScholarshipResponse
     score: ScholarshipScoreDetail
     explanation: str
+    fit_reasons: list[str] = Field(default_factory=list)
+    gaps: list[str] = Field(default_factory=list)
+    unknowns: list[str] = Field(
+        default_factory=list,
+        description="Requirements not stated in structured scholarship data",
+    )
 
 
 class ScholarshipMatchGroups(BaseModel):
