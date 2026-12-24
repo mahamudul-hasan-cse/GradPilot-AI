@@ -37,6 +37,7 @@ class University(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     source_url: Mapped[str | None] = mapped_column(String(1000))
     external_id: Mapped[str | None] = mapped_column(String(255), index=True)
     last_ingested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     content_hash: Mapped[str | None] = mapped_column(String(64), index=True)
     data_quality_score: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
 
@@ -75,6 +76,8 @@ class Program(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     description: Mapped[str | None] = mapped_column(Text)
     requirements: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     application_deadline: Mapped[date | None] = mapped_column(Date)
+    source_url: Mapped[str | None] = mapped_column(String(1000))
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     university: Mapped["University"] = relationship("University", back_populates="program_records")

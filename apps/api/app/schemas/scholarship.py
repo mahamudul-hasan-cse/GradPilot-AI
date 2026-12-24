@@ -2,7 +2,13 @@ from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
+
+from app.services.scholarship_verification import (
+    STALE_CHECK_DAYS,
+    compute_is_expired,
+    compute_is_stale,
+)
 
 
 class ScholarshipResponse(BaseModel):
@@ -18,6 +24,9 @@ class ScholarshipResponse(BaseModel):
     eligibility: str | None
     deadline: date | None
     application_url: str | None
+    source_url: str | None = None
+    last_checked_at: datetime | None = None
+    deadline_status: str | None = None
     degree_level: str | None = None
     funding_type: str | None = None
     minimum_gpa: Decimal | None = None
@@ -29,9 +38,23 @@ class ScholarshipResponse(BaseModel):
     is_active: bool
     created_at: datetime
 
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def is_expired(self) -> bool:
+        return compute_is_expired(
+            deadline=self.deadline,
+            deadline_status=self.deadline_status,
+        )
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def is_stale(self) -> bool:
+        return compute_is_stale(self.last_checked_at, stale_days=STALE_CHECK_DAYS)
+
 
 class ScholarshipSearchParams(BaseModel):
     country: str | None = None
     query: str | None = None
+    include_expired: bool = False
     skip: int = Field(default=0, ge=0)
     limit: int = Field(default=20, ge=1, le=100)
