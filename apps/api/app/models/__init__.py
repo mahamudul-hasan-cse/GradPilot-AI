@@ -27,10 +27,16 @@ from app.models.sop_studio import (
 )
 from app.models.student_profile import StudentProfile
 from app.models.university import Program, University
+from app.models.analytics_event import AnalyticsEvent
+from app.models.product_feedback import ProductFeedback
 from app.models.user import User
+from app.models.waitlist_entry import WaitlistEntry
 
 __all__ = [
     "User",
+    "WaitlistEntry",
+    "ProductFeedback",
+    "AnalyticsEvent",
     "StudentProfile",
     "University",
     "Program",

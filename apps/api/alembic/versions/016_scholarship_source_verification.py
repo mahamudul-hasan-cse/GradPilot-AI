@@ -1,7 +1,7 @@
 """Scholarship source verification and deadline status
 
-Revision ID: 015_scholarship_verification
-Revises: 014_app_activity_meta
+Revision ID: 016_scholarship_verification
+Revises: 015_sop_feedback
 Create Date: 2026-12-22
 
 """
@@ -11,8 +11,8 @@ from typing import Sequence, Union
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "015_scholarship_verification"
-down_revision: Union[str, None] = "014_app_activity_meta"
+revision: str = "016_scholarship_verification"
+down_revision: Union[str, None] = "015_sop_feedback"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

@@ -172,6 +172,9 @@ class Settings(BaseSettings):
         alias="AZURE_STORAGE_UPLOAD_CONTAINER",
     )
 
+    public_analytics_enabled: bool = Field(default=True, alias="PUBLIC_ANALYTICS_ENABLED")
+    public_feedback_enabled: bool = Field(default=True, alias="PUBLIC_FEEDBACK_ENABLED")
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: str | List[str]) -> str:

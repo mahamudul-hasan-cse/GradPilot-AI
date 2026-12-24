@@ -1,3 +1,5 @@
+import { SITE_CONFIG } from "@/lib/site-config";
+
 export const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: "LayoutDashboard" },
   { href: "/profile", label: "Profile", icon: "User" },
@@ -25,41 +27,31 @@ export const DOCUMENT_TYPES = [
   { value: "sop", label: "Statement of Purpose" },
 ] as const;
 
-export const PRICING_PLANS = [
+/** Launch tiers — no monthly prices; free core now, optional paid extras later. */
+export const LAUNCH_OFFERS = [
   {
-    name: "Starter",
-    price: 0,
-    description: "Essential tools to begin your study abroad journey.",
-    features: ["University search", "Profile builder", "3 AI advisor messages/day", "1 application workspace"],
-    cta: "Start free",
-    highlighted: false,
-  },
-  {
-    name: "Pro",
-    price: 19,
-    description: "Full AI copilot for serious applicants.",
+    name: "Free (launch)",
+    description: "Everything you need to explore and organize your study abroad search.",
     features: [
-      "Unlimited AI advisor",
-      "Scholarship matching",
-      "Document intelligence",
-      "5 application workspaces",
-      "Priority support",
+      "University & scholarship catalog in the app",
+      "Profile builder and application workspaces",
+      "AI advisor and planner (subject to fair usage)",
+      "Document uploads and parsing",
     ],
-    cta: "Upgrade to Pro",
+    cta: "Start free",
+    ctaHref: "/register",
     highlighted: true,
   },
   {
-    name: "Premium",
-    price: 49,
-    description: "White-glove guidance for competitive programs.",
+    name: "Paid extras (later)",
+    description: SITE_CONFIG.programmeEligibilityCheck.description,
     features: [
-      "Everything in Pro",
-      "SOP co-pilot",
-      "1:1 advisor sessions",
-      "Unlimited workspaces",
-      "Early access features",
+      "Programme eligibility check (human-reviewed, when available)",
+      "Pricing not finalized — no checkout today",
+      "Waitlist only; we email you before anything is charged",
     ],
-    cta: "Contact sales",
+    cta: "Join waitlist",
+    ctaHref: "/pricing#waitlist",
     highlighted: false,
   },
 ] as const;

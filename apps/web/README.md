@@ -20,7 +20,8 @@ Production-grade Next.js 15 frontend for GradPilot AI.
 | Route | Description |
 |-------|-------------|
 | `/` | Landing page |
-| `/pricing` | Pricing tiers |
+| `/pricing` | Free launch plans & paid-extras waitlist |
+| `/privacy`, `/terms` | Draft legal pages (owner review) |
 | `/login`, `/register` | Authentication |
 | `/dashboard` | Command center with 8 widgets |
 | `/profile` | Student profile builder |

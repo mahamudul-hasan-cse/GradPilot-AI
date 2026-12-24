@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.db.base import Base
 from app.models import (  # noqa: F401 — register models with metadata
     AIUsageEvent,
+    AnalyticsEvent,
     Application,
     ChatSession,
     DocumentProcessingJob,
@@ -17,6 +18,7 @@ from app.models import (  # noqa: F401 — register models with metadata
     IngestionJobItem,
     IngestionSource,
     KnowledgeDocument,
+    ProductFeedback,
     PlannerHistory,
     PlannerNotification,
     PlannerSchedule,
@@ -39,6 +41,7 @@ from app.models import (  # noqa: F401 — register models with metadata
     University,
     UniversityFingerprint,
     User,
+    WaitlistEntry,
 )
 
 config = context.config
