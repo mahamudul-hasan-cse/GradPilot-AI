@@ -7,11 +7,13 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { EmailDeliveryNotice } from "@/components/shared/email-delivery-notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
+import { SITE_CONFIG } from "@/lib/site-config";
 
 const schema = z.object({
   email: z.string().email("Enter a valid email"),
@@ -21,6 +23,7 @@ type FormData = z.infer<typeof schema>;
 
 export default function ForgotPasswordPage() {
   const [emailDeliveryAvailable, setEmailDeliveryAvailable] = useState<boolean | null>(null);
+  const [emailDeliveryLimited, setEmailDeliveryLimited] = useState(false);
   const [submittedMessage, setSubmittedMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -28,7 +31,9 @@ export default function ForgotPasswordPage() {
     (async () => {
       try {
         const status = await api.auth.passwordResetStatus();
-        if (!cancelled) setEmailDeliveryAvailable(status.email_delivery_available);
+        if (cancelled) return;
+        setEmailDeliveryAvailable(status.email_delivery_available);
+        setEmailDeliveryLimited(status.email_delivery_limited ?? false);
       } catch {
         if (!cancelled) setEmailDeliveryAvailable(null);
       }
@@ -50,6 +55,7 @@ export default function ForgotPasswordPage() {
       const result = await api.auth.requestPasswordReset(data.email);
       setSubmittedMessage(result.message);
       setEmailDeliveryAvailable(result.email_delivery_available);
+      setEmailDeliveryLimited(result.email_delivery_limited ?? false);
     } catch {
       setSubmittedMessage("Something went wrong. Please try again later.");
     }
@@ -72,10 +78,19 @@ export default function ForgotPasswordPage() {
         </CardHeader>
         <CardContent>
           {deliveryUnavailable && (
-            <p className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-100">
+            <EmailDeliveryNotice className="mb-4">
               Password reset emails are not available on this deployment yet. Contact your administrator if you need
               help signing in.
-            </p>
+            </EmailDeliveryNotice>
+          )}
+          {emailDeliveryLimited && (
+            <EmailDeliveryNotice className="mb-4">
+              Password reset emails may not reach students yet. If no email arrives, contact{" "}
+              <a href={`mailto:${SITE_CONFIG.legalContactEmail}`} className="break-words underline underline-offset-4">
+                {SITE_CONFIG.legalContactEmail}
+              </a>
+              .
+            </EmailDeliveryNotice>
           )}
           {submittedMessage && (
             <p className="mb-4 text-sm text-muted-foreground" role="status">

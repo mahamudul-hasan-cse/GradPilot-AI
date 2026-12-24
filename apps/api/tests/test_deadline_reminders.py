@@ -10,7 +10,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.core.config import settings
-from app.core.dependencies import require_cron_or_admin
+from app.core.dependencies import get_current_active_user, require_cron_or_admin
 from app.core.email_delivery import EmailNotConfiguredError, email_provider_configured
 from app.main import app
 from app.models.application import Application, ApplicationDeadline
@@ -55,6 +55,25 @@ class TestEmailProvider:
         monkeypatch.setattr(settings, "resend_api_key", "key")
         monkeypatch.setattr(settings, "email_from_address", "GradPilot <reminders@example.com>")
         assert email_provider_configured() is True
+
+
+class TestEmailPreferences:
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("sender", "limited"), [("onboarding@resend.dev", True), ("reminders@example.com", False)]
+    )
+    async def test_preferences_report_test_sender(self, client, monkeypatch: pytest.MonkeyPatch, sender, limited):
+        monkeypatch.setattr(settings, "email_provider", "resend")
+        monkeypatch.setattr(settings, "resend_api_key", "key")
+        monkeypatch.setattr(settings, "email_from_address", sender)
+        user = User(id=uuid4(), email="a@example.com", hashed_password="x", full_name="A")
+        user.deadline_email_reminders_enabled = True
+        app.dependency_overrides[get_current_active_user] = lambda: user
+        try:
+            response = await client.get("/api/v1/notifications/deadline-email-preferences")
+        finally:
+            app.dependency_overrides.clear()
+        assert response.json() == {"deadline_email_reminders_enabled": True, "email_delivery_limited": limited}
 
 
 class TestCronGate:

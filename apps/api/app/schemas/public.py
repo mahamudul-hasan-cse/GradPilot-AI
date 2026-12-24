@@ -4,6 +4,7 @@ from pydantic import BaseModel, EmailStr, Field
 class CatalogStatsResponse(BaseModel):
     universities: int
     scholarships: int
+    open_scholarships: int
     source: str
 
 

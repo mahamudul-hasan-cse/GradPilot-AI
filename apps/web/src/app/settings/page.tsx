@@ -7,6 +7,7 @@ import Link from "next/link";
 
 import { FeedbackForm } from "@/components/marketing/feedback-form";
 import { AppShell } from "@/components/layout/app-shell";
+import { EmailDeliveryNotice } from "@/components/shared/email-delivery-notice";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -118,6 +119,12 @@ function SettingsTabs() {
                   aria-label="Deadline email reminders"
                 />
               </div>
+              {prefs?.email_delivery_limited && (
+                <EmailDeliveryNotice className="mt-3">
+                  Reminder emails may not reach students yet. You can save this preference now, but keep checking your
+                  deadlines in GradPilot.
+                </EmailDeliveryNotice>
+              )}
               <p className="mt-2 text-xs text-muted-foreground">
                 Each email includes an unsubscribe link. You can also turn reminders off here anytime.
               </p>

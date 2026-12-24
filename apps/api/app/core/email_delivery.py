@@ -1,9 +1,10 @@
-"""Transactional email delivery for deadline reminders."""
+"""Transactional email delivery for password resets and deadline reminders."""
 
 from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from email.utils import parseaddr
 
 import httpx
 
@@ -11,9 +12,17 @@ from app.core.config import present_secret, settings
 
 logger = logging.getLogger(__name__)
 
+RESEND_API_URL = "https://api.resend.com/emails"
+# Resend's shared sender domain only delivers to the Resend account owner.
+RESEND_TEST_DOMAIN = "resend.dev"
+
 
 class EmailNotConfiguredError(RuntimeError):
     """Raised when a send was requested but no email provider is configured."""
+
+
+class EmailDeliveryError(RuntimeError):
+    """Raised when the provider did not accept a message. Never carries recipient or content."""
 
 
 @dataclass(frozen=True)
@@ -45,6 +54,47 @@ def email_provider_configured() -> bool:
     return False
 
 
+def email_delivery_limited() -> bool:
+    """True while the sender is Resend's test address, which cannot reach students."""
+
+    if not email_provider_configured():
+        return False
+    _, address = parseaddr(settings.email_from_address or "")
+    return address.rpartition("@")[2].strip().lower() == RESEND_TEST_DOMAIN
+
+
+async def _post_to_resend(*, to_email: str, subject: str, text: str, html: str) -> None:
+    api_key = present_secret(settings.resend_api_key)
+    from_addr = (settings.email_from_address or "").strip()
+    assert api_key and from_addr  # guarded by email_provider_configured
+
+    # Provider error bodies can quote email addresses, so only the status is logged.
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.post(
+                RESEND_API_URL,
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "from": from_addr,
+                    "to": [to_email],
+                    "subject": subject,
+                    "text": text,
+                    "html": html,
+                },
+            )
+    except httpx.HTTPError as exc:
+        reason = type(exc).__name__
+        logger.error("Resend request failed status=none error=%s", reason)
+        raise EmailDeliveryError(f"Email provider unreachable ({reason})") from None
+
+    if response.status_code >= 400:
+        logger.error("Resend API error status=%s", response.status_code)
+        raise EmailDeliveryError(f"Email provider returned status {response.status_code}")
+
+
 def require_email_provider() -> None:
     if not email_provider_configured():
         raise EmailNotConfiguredError(
@@ -65,10 +115,6 @@ async def send_password_reset_email(payload: PasswordResetEmail) -> None:
 
 
 async def _send_password_reset_via_resend(payload: PasswordResetEmail) -> None:
-    api_key = present_secret(settings.resend_api_key)
-    from_addr = (settings.email_from_address or "").strip()
-    assert api_key and from_addr
-
     subject = "Reset your GradPilot password"
     body_text = (
         f"Hi {payload.student_name},\n\n"
@@ -85,24 +131,7 @@ async def _send_password_reset_via_resend(payload: PasswordResetEmail) -> None:
         f"<p>If you did not request this, you can ignore this email.</p>"
     )
 
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        response = await client.post(
-            "https://api.resend.com/emails",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "from": from_addr,
-                "to": [payload.to_email],
-                "subject": subject,
-                "text": body_text,
-                "html": body_html,
-            },
-        )
-        if response.status_code >= 400:
-            logger.error("Resend API error status=%s body=%s", response.status_code, response.text[:500])
-            response.raise_for_status()
+    await _post_to_resend(to_email=payload.to_email, subject=subject, text=body_text, html=body_html)
 
 
 async def send_deadline_reminder_email(payload: DeadlineReminderEmail) -> None:
@@ -117,10 +146,6 @@ async def send_deadline_reminder_email(payload: DeadlineReminderEmail) -> None:
 
 
 async def _send_via_resend(payload: DeadlineReminderEmail) -> None:
-    api_key = present_secret(settings.resend_api_key)
-    from_addr = (settings.email_from_address or "").strip()
-    assert api_key and from_addr  # guarded by email_provider_configured
-
     subject = f"GradPilot: {payload.deadline_title} in {payload.days_remaining} day"
     if payload.days_remaining != 1:
         subject += "s"
@@ -139,21 +164,4 @@ async def _send_via_resend(payload: DeadlineReminderEmail) -> None:
         f'<p><a href="{payload.unsubscribe_url}">Unsubscribe</a> from deadline reminder emails.</p>'
     )
 
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        response = await client.post(
-            "https://api.resend.com/emails",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "from": from_addr,
-                "to": [payload.to_email],
-                "subject": subject,
-                "text": body_text,
-                "html": body_html,
-            },
-        )
-        if response.status_code >= 400:
-            logger.error("Resend API error status=%s body=%s", response.status_code, response.text[:500])
-            response.raise_for_status()
+    await _post_to_resend(to_email=payload.to_email, subject=subject, text=body_text, html=body_html)

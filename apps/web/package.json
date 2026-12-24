@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:site-config": "node scripts/check-site-config.mjs"
+    "test:site-config": "node scripts/check-site-config.mjs",
+    "test:units": "node scripts/check-site-config.mjs && node scripts/check-api-error-message.mjs && node scripts/check-catalog-line.mjs && node scripts/check-document-status.mjs",
+    "verify:launch-fixes": "node scripts/verify-launch-fixes.mjs"
   },
   "dependencies": {
     "@gradpilot/shared": "*",

@@ -277,6 +277,9 @@ export default function ScholarshipsPage() {
     if (fundingFilter !== "All" && s.funding_type !== fundingFilter) return false;
     return true;
   });
+  // Degree and funding filters only apply to loaded rows, so the API total does not cover them.
+  const total =
+    degreeFilter === "All" && fundingFilter === "All" ? (data?.pages.at(-1)?.total ?? 0) : scholarships.length;
 
   const lastRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -363,7 +366,7 @@ export default function ScholarshipsPage() {
 
       {!isLoading && scholarships.length > 0 && (
         <p className="mb-4 text-sm text-muted-foreground">
-          {scholarships.length} {scholarships.length === 1 ? "scholarship" : "scholarships"} found
+          {total} {total === 1 ? "scholarship" : "scholarships"} found
           {" · "}
           <span className="text-foreground">Click any card for details & application link</span>
         </p>

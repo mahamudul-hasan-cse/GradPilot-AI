@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 from pathlib import PurePosixPath, PureWindowsPath
@@ -76,7 +77,7 @@ class DocumentIntelligenceService:
         doc_id = uuid4()
         original_name = sanitize_filename(file.filename)
         safe_name = f"{doc_id}_{original_name}"
-        file_url = self.storage.save(user.id, safe_name, content)
+        file_url = await asyncio.to_thread(self.storage.save, user.id, safe_name, content)
 
         doc = DocumentUpload(
             id=doc_id,

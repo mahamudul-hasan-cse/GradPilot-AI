@@ -259,6 +259,11 @@ export type PlannerPlan = {
   generated_at: string;
 };
 
+export type DeadlineEmailPreferences = {
+  deadline_email_reminders_enabled: boolean;
+  email_delivery_limited?: boolean;
+};
+
 export const api = {
   auth: {
     login: (email: string, password: string) =>
@@ -269,9 +274,9 @@ export const api = {
     refresh: (refresh_token: string) =>
       request<TokenResponse>("/auth/refresh", { method: "POST", body: { refresh_token } }),
     passwordResetStatus: () =>
-      request<{ email_delivery_available: boolean }>("/auth/password-reset/status"),
+      request<{ email_delivery_available: boolean; email_delivery_limited?: boolean }>("/auth/password-reset/status"),
     requestPasswordReset: (email: string) =>
-      request<{ message: string; email_delivery_available: boolean }>("/auth/password-reset/request", {
+      request<{ message: string; email_delivery_available: boolean; email_delivery_limited?: boolean }>("/auth/password-reset/request", {
         method: "POST",
         body: { email },
       }),
@@ -348,11 +353,11 @@ export const api = {
 
   notifications: {
     getDeadlineEmailPreferences: (token: string) =>
-      request<{ deadline_email_reminders_enabled: boolean }>("/notifications/deadline-email-preferences", {
+      request<DeadlineEmailPreferences>("/notifications/deadline-email-preferences", {
         token,
       }),
     updateDeadlineEmailPreferences: (token: string, enabled: boolean) =>
-      request<{ deadline_email_reminders_enabled: boolean }>("/notifications/deadline-email-preferences", {
+      request<DeadlineEmailPreferences>("/notifications/deadline-email-preferences", {
         method: "PATCH",
         body: { deadline_email_reminders_enabled: enabled },
         token,

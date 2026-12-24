@@ -15,6 +15,8 @@ Configure these on the API service (names only — never commit values):
 | `WEB_APP_URL` | Public web app URL for unsubscribe links in emails (e.g. `https://app.gradpilot.ai` → `/unsubscribe?token=…`). |
 | `APP_PUBLIC_URL` | Optional API base URL if `WEB_APP_URL` is not set. |
 
+While `EMAIL_FROM_ADDRESS` uses Resend's test domain (`onboarding@resend.dev`), Resend delivers only to the Resend account owner. The API then reports `email_delivery_limited: true`, and the forgot-password page and reminder settings say that emails may not reach students yet. The notices disappear once the sender is on a verified domain.
+
 If the provider is not configured, the cron endpoint returns **503** and does not mark reminders as sent.
 
 ## Student APIs
