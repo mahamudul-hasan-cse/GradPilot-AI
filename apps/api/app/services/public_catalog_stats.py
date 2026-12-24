@@ -5,20 +5,20 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.scholarship import Scholarship
 from app.models.university import University
+from app.repositories.scholarship import ScholarshipRepository
 
-# Matches apps/api/scripts/seed_universities_scholarships.py bundled dataset.
+# Universities from scripts/seed_universities_scholarships.py; scholarships shown from
+# app/data/scholarship_catalogue.json.
 SEED_UNIVERSITY_COUNT = 36
-SEED_SCHOLARSHIP_COUNT = 41
+SEED_SCHOLARSHIP_COUNT = 49
 
 
 async def get_catalog_stats(db: AsyncSession) -> dict[str, int | str]:
     try:
         uni = await db.scalar(select(func.count()).select_from(University))
-        schol = await db.scalar(select(func.count()).select_from(Scholarship))
         uni_count = int(uni or 0)
-        schol_count = int(schol or 0)
+        schol_count = len(await ScholarshipRepository(db).list_visible())
         if uni_count > 0 or schol_count > 0:
             return {
                 "universities": uni_count,

@@ -24,24 +24,16 @@ class ScholarshipService:
         skip: int = 0,
         limit: int = 20,
     ) -> PaginatedResponse[ScholarshipResponse]:
-        scholarships = await self.scholarship_repo.search(
-            country=country,
-            query=query,
-            include_expired=include_expired,
-            skip=skip,
-            limit=limit,
-        )
-        items = [ScholarshipResponse.model_validate(s) for s in scholarships]
-
-        total = await self.scholarship_repo.count_listing(
+        scholarships = await self.scholarship_repo.list_visible(
             country=country,
             query=query,
             include_expired=include_expired,
         )
+        items = [ScholarshipResponse.model_validate(s) for s in scholarships[skip : skip + limit]]
 
         return PaginatedResponse(
             items=items,
-            total=total,
+            total=len(scholarships),
             skip=skip,
             limit=limit,
         )

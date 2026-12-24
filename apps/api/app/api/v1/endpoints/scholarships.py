@@ -12,6 +12,7 @@ from app.schemas.common import MessageResponse, PaginatedResponse
 from app.schemas.notifications import SavedScholarshipDeadlineResponse
 from app.schemas.scholarship import ScholarshipResponse
 from app.services.scholarship import ScholarshipService
+from app.services.scholarship_verification import is_deadline_passed
 
 router = APIRouter(prefix="/scholarships", tags=["Scholarships"])
 
@@ -20,7 +21,7 @@ router = APIRouter(prefix="/scholarships", tags=["Scholarships"])
 async def list_scholarships(
     country: str | None = Query(default=None),
     q: str | None = Query(default=None, description="Search by title or provider"),
-    include_expired: bool = Query(default=False, description="Include closed or past-deadline scholarships"),
+    include_expired: bool = Query(default=False, description="Include closed rounds that are hidden by default"),
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
@@ -77,6 +78,8 @@ async def save_scholarship_deadline(
     scholarship = await service.get_scholarship_model(scholarship_id)
     if scholarship.deadline is None:
         raise HTTPException(status_code=400, detail="Scholarship has no deadline to save.")
+    if is_deadline_passed(scholarship.deadline):
+        raise HTTPException(status_code=400, detail="This scholarship's deadline has passed.")
 
     repo = SavedScholarshipDeadlineRepository(db)
     existing = await repo.get_by_user_and_scholarship(current_user.id, scholarship_id)

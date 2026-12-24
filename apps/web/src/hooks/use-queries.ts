@@ -155,11 +155,11 @@ export function useUniversitiesInfinite(q?: string, country?: string) {
   });
 }
 
-export function useScholarshipsInfinite(q?: string, includeExpired?: boolean) {
+export function useScholarshipsInfinite(q?: string) {
   return useInfiniteQuery({
-    queryKey: ["scholarships", q, includeExpired],
+    queryKey: ["scholarships", q],
     queryFn: ({ pageParam = 0 }) =>
-      api.scholarships.list({ q, include_expired: includeExpired, skip: pageParam, limit: 20 }),
+      api.scholarships.list({ q, skip: pageParam, limit: 100 }),
     initialPageParam: 0,
     getNextPageParam: (lastPage) => {
       const next = lastPage.skip + lastPage.limit;

@@ -41,7 +41,7 @@ async function runViewport(browser, device, prefix) {
   try {
     assert.match(homeText, /free at launch/i);
     assert.match(homeText, /36 universities/i);
-    assert.match(homeText, /41 scholarships/i);
+    assert.match(homeText, /49 scholarships/i);
     assertNoBanned(homeText, "homepage");
     record(`${prefix} homepage`, true, "Free launch + catalog counts, no banned claims");
   } catch (e) {

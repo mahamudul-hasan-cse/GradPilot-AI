@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, field
 
 from app.models.scholarship import Scholarship
-from app.services.scholarship_verification import compute_is_expired, reference_today
+from app.services.scholarship_verification import round_has_ended, scholarship_status, scholarship_status_label
 
 DEGREE_ALIASES: dict[str, frozenset[str]] = {
     "bachelors": frozenset(
@@ -188,19 +188,12 @@ def nationality_is_eligible(
 
 
 def scholarship_is_match_candidate(scholarship: Scholarship, *, reference=None) -> bool:
-    """Active, non-closed scholarships with open/expected/unannounced deadline status."""
+    """Active scholarships whose last known round has not already ended."""
     if not getattr(scholarship, "is_active", True):
         return False
-    status = getattr(scholarship, "deadline_status", None)
-    if status == "closed":
+    if scholarship_status(scholarship, reference=reference) == "closed":
         return False
-    if compute_is_expired(
-        deadline=getattr(scholarship, "deadline", None),
-        deadline_status=status,
-        reference=reference,
-    ):
-        return False
-    return True
+    return not round_has_ended(scholarship, reference=reference)
 
 
 def degree_levels_compatible(student_level: str | None, scholarship_level: str | None) -> bool | None:
@@ -308,18 +301,13 @@ def assess_structured_eligibility(
     else:
         assessment.unknowns.append("Eligible fields of study are not specified in structured data.")
 
-    status = scholarship.deadline_status
-    if status == "unannounced":
-        assessment.unknowns.append("Application deadline not yet announced.")
-    elif status == "expected":
-        assessment.fits.append("Intake marked as expected; confirm dates on the official source.")
-    elif status == "open":
-        if scholarship.deadline:
-            assessment.fits.append(f"Deadline status: open (published date {scholarship.deadline.isoformat()}).")
-        else:
-            assessment.fits.append("Deadline status: open.")
-    elif status == "closed" or not assessment.deadline_open:
+    status = scholarship_status(scholarship)
+    if status == "closed" or not assessment.deadline_open:
         assessment.gaps.append("Scholarship deadline is closed or past.")
+    elif status == "not_announced":
+        assessment.unknowns.append("Application dates not announced yet.")
+    else:
+        assessment.fits.append(f"{scholarship_status_label(scholarship)}.")
 
     if scholarship.research_required and not profile.has_research_experience:
         assessment.gaps.append("Research experience is required but not indicated on your profile.")

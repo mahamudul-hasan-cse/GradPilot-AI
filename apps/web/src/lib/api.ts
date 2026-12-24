@@ -316,14 +316,12 @@ export const api = {
     list: (params?: {
       country?: string;
       q?: string;
-      include_expired?: boolean;
       skip?: number;
       limit?: number;
     }) => {
       const search = new URLSearchParams();
       if (params?.country) search.set("country", params.country);
       if (params?.q) search.set("q", params.q);
-      if (params?.include_expired) search.set("include_expired", "true");
       if (params?.skip !== undefined) search.set("skip", String(params.skip));
       if (params?.limit !== undefined) search.set("limit", String(params.limit));
       const query = search.toString();

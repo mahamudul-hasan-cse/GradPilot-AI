@@ -127,7 +127,9 @@ async def main() -> None:
             u_added += 1
 
         s_added = 0
-        for s in SCHOLARSHIPS:
+        # The catalogue import renames some rows, so seeding by title again would duplicate them.
+        reviewed = await session.scalar(text("SELECT 1 FROM scholarships WHERE last_checked_at IS NOT NULL LIMIT 1"))
+        for s in [] if reviewed else SCHOLARSHIPS:
             r = await session.execute(text("SELECT id FROM scholarships WHERE title=:t LIMIT 1"), {"t": s["title"]})
             if r.scalar_one_or_none():
                 continue
