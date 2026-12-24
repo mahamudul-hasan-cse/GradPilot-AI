@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 
+import { DeleteAccountSection } from "@/components/settings/delete-account-section";
 import { FeedbackForm } from "@/components/marketing/feedback-form";
 import { AppShell } from "@/components/layout/app-shell";
 import { EmailDeliveryNotice } from "@/components/shared/email-delivery-notice";
@@ -63,6 +64,7 @@ function SettingsTabs() {
             </div>
           </CardContent>
         </Card>
+        <DeleteAccountSection />
       </TabsContent>
 
       <TabsContent value="appearance" className="mt-6">

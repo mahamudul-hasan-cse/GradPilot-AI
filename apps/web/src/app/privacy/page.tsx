@@ -88,8 +88,21 @@ export default function PrivacyPage() {
 
           <h2 className="text-xl font-semibold">Your choices</h2>
           <p>
-            You can sign out and stop using the service. Account and data deletion flows should be completed before
-            production launch — contact {SITE_CONFIG.legalContactEmail} when placeholders are replaced.
+            You can sign out and stop using the service, or delete your account yourself in Settings under
+            &quot;Delete my account&quot;. You will be asked for your current password.
+          </p>
+          <p>
+            Deleting your account removes your profile, applications, uploaded documents, statements of purpose, AI
+            chats, plans, recommendations, notifications, reminders, password reset links, feedback sent while signed
+            in, and any waitlist entry for your email from our live database and file storage. If your files can&apos;t
+            be removed at that moment, the account is kept and you are asked to try again.
+          </p>
+          <p>
+            Some things are not removed straight away. Temporary cached copies expire within about a day, and hosting
+            providers may keep backups and logs until their own retention period ends. Deleting your account does not
+            recall text already sent to the AI providers above. Anonymous usage events and feedback sent while signed
+            out are not linked to an account, so we can&apos;t find them to delete them. Questions:{" "}
+            {SITE_CONFIG.legalContactEmail}.
           </p>
 
           <p className="text-sm text-muted-foreground">
