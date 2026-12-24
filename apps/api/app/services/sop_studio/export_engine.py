@@ -4,7 +4,26 @@ from __future__ import annotations
 
 import base64
 import io
+import logging
 from datetime import UTC, datetime
+from pathlib import Path
+
+logger = logging.getLogger(__name__)
+
+# Common Linux image paths (Render/Ubuntu). Helvetica only supports Latin-1 and crashes on smart quotes.
+_DEJAVU = (Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),)
+_NOTO_BENGALI = Path("/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf")
+
+
+def _first_existing(paths: tuple[Path, ...]) -> Path | None:
+    for path in paths:
+        if path.is_file():
+            try:
+                if path.stat().st_size > 10_000:
+                    return path
+            except OSError:
+                continue
+    return None
 
 
 class SOPExportEngine:
@@ -35,19 +54,28 @@ class SOPExportEngine:
         try:
             from fpdf import FPDF
 
+            dejavu = _first_existing(_DEJAVU)
+            if dejavu is None:
+                raise FileNotFoundError("DejaVuSans.ttf not found")
+
             pdf = FPDF()
             pdf.set_auto_page_break(auto=True, margin=15)
             pdf.add_page()
-            pdf.set_font("Helvetica", "B", 16)
+            pdf.add_font("DejaVu", fname=str(dejavu))
+            if _NOTO_BENGALI.is_file():
+                pdf.add_font("NotoBengali", fname=str(_NOTO_BENGALI))
+                pdf.set_fallback_fonts(["NotoBengali"])
+            pdf.set_font("DejaVu", size=16)
             pdf.multi_cell(0, 10, title)
             pdf.ln(4)
-            pdf.set_font("Helvetica", size=11)
+            pdf.set_font("DejaVu", size=11)
             for para in content_plain.split("\n\n"):
                 if para.strip():
                     pdf.multi_cell(0, 6, para.strip())
                     pdf.ln(3)
             data = pdf.output()
-        except ImportError:
+        except Exception:
+            logger.exception("Unicode PDF export failed; using minimal PDF fallback")
             data = self._minimal_pdf_bytes(title, content_plain)
         filename = f"{self._safe_name(title)}.pdf"
         return data, filename, "application/pdf"
@@ -74,5 +102,4 @@ class SOPExportEngine:
         return pdf.encode("latin-1", errors="replace")
 
     def _minimal_docx_bytes(self, title: str, content: str) -> bytes:
-        """Fallback: export as plain text wrapped in zip-less minimal structure."""
         return f"{title}\n\n{content}".encode("utf-8")

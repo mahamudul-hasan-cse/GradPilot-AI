@@ -156,6 +156,12 @@ class Settings(BaseSettings):
     llm_max_output_tokens: int = Field(default=4096, alias="LLM_MAX_OUTPUT_TOKENS")
     sop_max_plaintext_chars: int = Field(default=50000, alias="SOP_MAX_PLAINTEXT_CHARS")
 
+    # Successful SOP reviews per user in a rolling 24 hours. Attempts, including failures, are capped at 3x.
+    sop_feedback_daily_limit: int = Field(default=3, ge=1, alias="SOP_FEEDBACK_DAILY_LIMIT")
+    sop_feedback_monthly_limit: int = Field(default=15, ge=1, alias="SOP_FEEDBACK_MONTHLY_LIMIT")
+    sop_feedback_timeout_seconds: float = Field(default=60.0, gt=0, alias="SOP_FEEDBACK_TIMEOUT_SECONDS")
+    sop_feedback_dev_mock: bool = Field(default=False, alias="SOP_FEEDBACK_DEV_MOCK")
+
     document_upload_dir: str = Field(default="uploads", validation_alias=AliasChoices("UPLOAD_DIR", "DOCUMENT_UPLOAD_DIR"))
     document_ocr_provider: str = Field(default="fallback", alias="DOCUMENT_OCR_PROVIDER")
     document_max_upload_bytes: int = Field(default=10 * 1024 * 1024, alias="DOCUMENT_MAX_UPLOAD_BYTES")
