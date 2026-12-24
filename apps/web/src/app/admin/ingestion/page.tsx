@@ -1,51 +1,32 @@
 "use client";
 
+import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getApiV1Url } from "@/lib/utils";
-
-type Dashboard = {
-  total_sources: number;
-  active_sources: number;
-  total_universities: number;
-  avg_quality_score: number;
-  failed_sources: number;
-  recent_jobs: Array<{
-    id: string;
-    job_type: string;
-    status: string;
-    processed: number;
-    succeeded: number;
-    failed: number;
-    duplicates_merged: number;
-    embeddings_indexed: number;
-    started_at: string | null;
-    completed_at: string | null;
-  }>;
-};
+import { adminApi } from "@/lib/admin-api";
 
 export default function IngestionDashboardPage() {
-  const [dashboard, setDashboard] = useState<Dashboard | null>(null);
+  const { data: session } = useSession();
+  const [dashboard, setDashboard] = useState<Awaited<ReturnType<typeof adminApi.ingestionDashboard>> | null>(null);
   const [loading, setLoading] = useState(true);
   const [triggering, setTriggering] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchDashboard = useCallback(async () => {
+    if (!session?.accessToken) return;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${getApiV1Url()}/ingestion/dashboard`, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setDashboard(await res.json());
+      setDashboard(await adminApi.ingestionDashboard(session));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load dashboard");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [session]);
 
   useEffect(() => {
     fetchDashboard();
@@ -54,13 +35,10 @@ export default function IngestionDashboardPage() {
   }, [fetchDashboard]);
 
   async function triggerJob(jobType: "incremental" | "full") {
+    if (!session?.accessToken) return;
     setTriggering(true);
     try {
-      await fetch(`${getApiV1Url()}/ingestion/jobs/trigger`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ job_type: jobType }),
-      });
+      await adminApi.triggerIngestionJob(session, jobType);
       await fetchDashboard();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to trigger job");
@@ -70,12 +48,11 @@ export default function IngestionDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background p-6">
-      <div className="mx-auto max-w-6xl space-y-6">
+    <div className="space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold">Ingestion Monitor</h1>
-            <p className="text-muted-foreground">University data pipeline health & job history</p>
+            <h2 className="text-2xl font-semibold tracking-tight">Ingestion monitor</h2>
+            <p className="text-sm text-muted-foreground">University data pipeline health and job history</p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={fetchDashboard} disabled={loading}>
@@ -156,7 +133,6 @@ export default function IngestionDashboardPage() {
             </Card>
           </>
         ) : null}
-      </div>
     </div>
   );
 }

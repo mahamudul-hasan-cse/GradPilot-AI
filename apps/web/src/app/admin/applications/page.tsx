@@ -1,26 +1,11 @@
 "use client";
 
+import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getApiV1Url } from "@/lib/utils";
-
-type Analytics = {
-  total_applications: number;
-  status_distribution: Record<string, number>;
-  acceptance_rate: number;
-  completion_rate: number;
-  country_distribution: Record<string, number>;
-  upcoming_deadlines: number;
-  recent_applications: Array<{
-    id: string;
-    status: string;
-    progress_percent: number;
-    title: string | null;
-    created_at: string;
-  }>;
-};
+import { adminApi } from "@/lib/admin-api";
 
 function MetricCard({ title, value, subtitle }: { title: string; value: string; subtitle?: string }) {
   return (
@@ -39,23 +24,23 @@ function MetricCard({ title, value, subtitle }: { title: string; value: string; 
 }
 
 export default function ApplicationsDashboardPage() {
-  const [analytics, setAnalytics] = useState<Analytics | null>(null);
+  const { data: session } = useSession();
+  const [analytics, setAnalytics] = useState<Awaited<ReturnType<typeof adminApi.applicationAnalytics>> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchAnalytics = useCallback(async () => {
+    if (!session?.accessToken) return;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${getApiV1Url()}/applications/analytics`, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setAnalytics(await res.json());
+      setAnalytics(await adminApi.applicationAnalytics(session));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load analytics");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [session]);
 
   useEffect(() => {
     fetchAnalytics();
@@ -64,11 +49,10 @@ export default function ApplicationsDashboardPage() {
   }, [fetchAnalytics]);
 
   return (
-    <div className="min-h-screen bg-background p-6">
-      <div className="mx-auto max-w-6xl space-y-6">
+    <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold">Application Workspace</h1>
-          <p className="text-muted-foreground">Monitor applications, acceptance rates, and completion</p>
+          <h2 className="text-2xl font-semibold tracking-tight">Application workspace</h2>
+          <p className="text-sm text-muted-foreground">Monitor applications, acceptance rates, and completion</p>
         </div>
 
         {error && (
@@ -153,7 +137,6 @@ export default function ApplicationsDashboardPage() {
             </Card>
           </>
         ) : null}
-      </div>
     </div>
   );
 }
