@@ -39,7 +39,9 @@ class SOPDraftEngine:
         user_prompt += "\nOutput only the SOP body text with paragraph breaks."
 
         llm = get_llm_provider()
-        text = await llm.generate(system=self.SYSTEM, user=user_prompt, temperature=0.4)
+        text = await llm.generate(
+            system=self.SYSTEM, user=user_prompt, temperature=0.4, use_fallback=False
+        )
         text = text.strip()
         reason = (
             f"Draft generated for {target} emphasizing {theme_str} "

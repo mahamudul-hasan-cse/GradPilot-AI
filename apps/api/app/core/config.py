@@ -143,6 +143,19 @@ class Settings(BaseSettings):
     openrouter_model: str = Field(default="openai/gpt-4o-mini", alias="OPENROUTER_MODEL")
     knowledge_memory_ttl_seconds: int = Field(default=86400, alias="KNOWLEDGE_MEMORY_TTL_SECONDS")
 
+    cron_secret: str | None = Field(default=None, alias="CRON_SECRET")
+    auth_login_max_attempts: int = Field(default=10, alias="AUTH_LOGIN_MAX_ATTEMPTS")
+    auth_login_rate_window_seconds: int = Field(default=900, alias="AUTH_LOGIN_RATE_WINDOW_SECONDS")
+    ai_advisor_daily_limit: int = Field(
+        default=3,
+        alias="AI_ADVISOR_DAILY_LIMIT",
+        description="Matches Starter plan: 3 AI advisor messages per day",
+    )
+    ai_sop_daily_limit: int = Field(default=30, alias="AI_SOP_DAILY_LIMIT")
+    ai_rate_limit_window_seconds: int = Field(default=86400, alias="AI_RATE_LIMIT_WINDOW_SECONDS")
+    llm_max_output_tokens: int = Field(default=4096, alias="LLM_MAX_OUTPUT_TOKENS")
+    sop_max_plaintext_chars: int = Field(default=50000, alias="SOP_MAX_PLAINTEXT_CHARS")
+
     document_upload_dir: str = Field(default="uploads", validation_alias=AliasChoices("UPLOAD_DIR", "DOCUMENT_UPLOAD_DIR"))
     document_ocr_provider: str = Field(default="fallback", alias="DOCUMENT_OCR_PROVIDER")
     # "blob" is reserved for Azure Blob storage (not implemented yet; falls back to local).

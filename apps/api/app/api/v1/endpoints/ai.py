@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.ai_quota import require_advisor_ai_quota
 from app.core.dependencies import (
     get_current_active_user,
     get_current_active_user_optional,
@@ -76,7 +77,7 @@ async def knowledge_search(
 async def knowledge_chat(
     request: KnowledgeChatRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_advisor_ai_quota),
 ):
     """
     Knowledge-grounded Q&A with citations — **not a generic chatbot**.

@@ -26,6 +26,7 @@ class SOPTailoringEngine:
             system="You tailor SOPs to specific universities while keeping authenticity.",
             user=user_prompt,
             temperature=0.35,
+            use_fallback=False,
         )
         reason = (
             f"Tailored for {university_name} ({program_name}) using program-specific highlights "
@@ -53,6 +54,7 @@ class SOPTailoringEngine:
             system="You adapt SOPs for scholarship applications while maintaining authenticity.",
             user=user_prompt,
             temperature=0.35,
+            use_fallback=False,
         )
         reason = (
             f"Adapted for scholarship '{scholarship_name}' to highlight eligibility criteria "

@@ -61,6 +61,7 @@ from app.services.sop_studio.grammar_engine import SOPGrammarEngine
 from app.services.sop_studio.plagiarism import SOPPlagiarismService
 from app.services.sop_studio.rewrite_engine import SOPRewriteEngine
 from app.services.sop_studio.scoring_engine import SOPScoringEngine
+from app.services.ai.errors import GenerativeAIError
 from app.services.sop_studio.tailoring_engine import SOPTailoringEngine
 from app.services.sop_studio.utils import (
     count_words,
@@ -182,16 +183,22 @@ class SOPStudioService:
         context = await self._build_student_context(user.id)
         target_words = request.target_word_count or doc.target_word_count
 
-        plain, reason = await self.draft_engine.generate(
-            student_context=context,
-            university_name=doc.university_name,
-            program_name=doc.program_name,
-            scholarship_name=doc.scholarship_name,
-            themes=request.themes,
-            tone=request.tone,
-            target_word_count=target_words,
-            extra_prompt=request.prompt,
-        )
+        try:
+            plain, reason = await self.draft_engine.generate(
+                student_context=context,
+                university_name=doc.university_name,
+                program_name=doc.program_name,
+                scholarship_name=doc.scholarship_name,
+                themes=request.themes,
+                tone=request.tone,
+                target_word_count=target_words,
+                extra_prompt=request.prompt,
+            )
+        except GenerativeAIError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="AI draft generation is temporarily unavailable. Please try again later.",
+            ) from exc
         return await self._apply_ai_content(
             doc, user.id, plain, source_action="ai_draft", reason=reason, change_summary="AI draft generated"
         )
@@ -200,11 +207,17 @@ class SOPStudioService:
         self, user_id: UUID, document_id: UUID, request: SOPRewriteRequest
     ) -> SOPAIActionResponse:
         doc = await self._require_document(document_id, user_id)
-        plain, reason = await self.rewrite_engine.rewrite(
-            content=request.content_plain,
-            instruction=request.instruction,
-            section=request.section,
-        )
+        try:
+            plain, reason = await self.rewrite_engine.rewrite(
+                content=request.content_plain,
+                instruction=request.instruction,
+                section=request.section,
+            )
+        except GenerativeAIError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="AI rewrite is temporarily unavailable. Please try again later.",
+            ) from exc
         return await self._apply_ai_content(
             doc,
             user_id,
@@ -233,12 +246,18 @@ class SOPStudioService:
         self, user_id: UUID, document_id: UUID, request: SOPTailorUniversityRequest
     ) -> SOPAIActionResponse:
         doc = await self._require_document(document_id, user_id)
-        plain, reason = await self.tailoring_engine.tailor_university(
-            content=request.content_plain,
-            university_name=request.university_name,
-            program_name=request.program_name,
-            highlights=request.highlights,
-        )
+        try:
+            plain, reason = await self.tailoring_engine.tailor_university(
+                content=request.content_plain,
+                university_name=request.university_name,
+                program_name=request.program_name,
+                highlights=request.highlights,
+            )
+        except GenerativeAIError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="AI tailoring is temporarily unavailable. Please try again later.",
+            ) from exc
         doc.university_name = request.university_name
         doc.program_name = request.program_name
         await self.doc_repo.update(doc)
@@ -255,12 +274,18 @@ class SOPStudioService:
         self, user_id: UUID, document_id: UUID, request: SOPTailorScholarshipRequest
     ) -> SOPAIActionResponse:
         doc = await self._require_document(document_id, user_id)
-        plain, reason = await self.tailoring_engine.tailor_scholarship(
-            content=request.content_plain,
-            scholarship_name=request.scholarship_name,
-            provider=request.provider,
-            eligibility_notes=request.eligibility_notes,
-        )
+        try:
+            plain, reason = await self.tailoring_engine.tailor_scholarship(
+                content=request.content_plain,
+                scholarship_name=request.scholarship_name,
+                provider=request.provider,
+                eligibility_notes=request.eligibility_notes,
+            )
+        except GenerativeAIError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="AI tailoring is temporarily unavailable. Please try again later.",
+            ) from exc
         doc.scholarship_name = request.scholarship_name
         await self.doc_repo.update(doc)
         return await self._apply_ai_content(

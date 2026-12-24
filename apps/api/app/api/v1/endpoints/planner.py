@@ -5,7 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.dependencies import get_current_active_user
+from app.core.dependencies import get_current_active_user, get_current_admin_user
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.ai_planner import (
@@ -141,7 +141,7 @@ async def get_notifications(
 @router.get("/analytics", response_model=PlannerAnalyticsResponse)
 async def get_planner_analytics(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_active_user),
+    _admin: User = Depends(get_current_admin_user),
 ) -> PlannerAnalyticsResponse:
     """Admin analytics for the AI Planner module."""
     service = PlannerService(db)

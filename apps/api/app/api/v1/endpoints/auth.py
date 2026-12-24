@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import get_current_active_user
@@ -18,9 +18,14 @@ async def register(data: UserRegister, db: AsyncSession = Depends(get_db)) -> Us
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(data: UserLogin, db: AsyncSession = Depends(get_db)) -> TokenResponse:
+async def login(
+    data: UserLogin,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> TokenResponse:
     service = AuthService(db)
-    return await service.login(data)
+    client_host = request.client.host if request.client else None
+    return await service.login(data, client_host=client_host)
 
 
 @router.post("/refresh", response_model=TokenResponse)

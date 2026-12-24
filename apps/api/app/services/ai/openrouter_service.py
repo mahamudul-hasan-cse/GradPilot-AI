@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 
 from app.core.config import present_secret, settings
+from app.services.ai.errors import GenerativeAIError
 from app.services.ai.gemini_service import fallback_response
 
 logger = logging.getLogger(__name__)
@@ -41,12 +42,14 @@ class OpenRouterService:
         *,
         system: str | None = None,
         temperature: float = 0.2,
+        use_fallback: bool = True,
     ) -> str:
         return await self._complete(
             [{"role": "user", "content": prompt}],
             system=system,
             temperature=temperature,
             fallback_prompt=prompt,
+            use_fallback=use_fallback,
         )
 
     async def chat(
@@ -99,9 +102,12 @@ class OpenRouterService:
         system: str | None,
         temperature: float,
         fallback_prompt: str,
+        use_fallback: bool = True,
     ) -> str:
         if not self.api_key:
-            return fallback_response(fallback_prompt)
+            if use_fallback:
+                return fallback_response(fallback_prompt)
+            raise GenerativeAIError("AI provider is not configured")
 
         headers = {
             "Authorization": f"Bearer {self.api_key}",
@@ -113,6 +119,7 @@ class OpenRouterService:
             "model": self.model,
             "messages": ([{"role": "system", "content": system}] if system else []) + messages,
             "temperature": temperature,
+            "max_tokens": settings.llm_max_output_tokens,
         }
 
         last_status: int | None = None
@@ -144,7 +151,9 @@ class OpenRouterService:
                     logger.warning("OpenRouter request error (%s); using fallback.", type(exc).__name__)
                     break
 
-        return fallback_response(fallback_prompt)
+        if use_fallback:
+            return fallback_response(fallback_prompt)
+        raise GenerativeAIError("OpenRouter request failed")
 
 
 def _message_text(data: Any) -> str:

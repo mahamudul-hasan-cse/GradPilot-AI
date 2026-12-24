@@ -7,6 +7,10 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from app.core.config import settings
+
+_SOP_TEXT_MAX = settings.sop_max_plaintext_chars
+
 
 class SOPDocumentCreate(BaseModel):
     title: str = Field(min_length=1, max_length=500)
@@ -18,7 +22,7 @@ class SOPDocumentCreate(BaseModel):
     program_name: str | None = None
     scholarship_name: str | None = None
     target_word_count: int = Field(default=750, ge=200, le=2000)
-    initial_content: str | None = None
+    initial_content: str | None = Field(default=None, max_length=_SOP_TEXT_MAX)
 
 
 class SOPDocumentUpdate(BaseModel):
@@ -31,44 +35,47 @@ class SOPDocumentUpdate(BaseModel):
 
 
 class SOPAutosaveRequest(BaseModel):
-    content_html: str
-    content_plain: str | None = None
+    content_html: str = Field(max_length=_SOP_TEXT_MAX * 2)
+    content_plain: str | None = Field(default=None, max_length=_SOP_TEXT_MAX)
     cursor_position: int | None = None
 
 
 class SOPDraftRequest(BaseModel):
-    prompt: str | None = None
+    prompt: str | None = Field(default=None, max_length=4000)
     themes: list[str] = Field(default_factory=list)
     tone: str = Field(default="professional")
     target_word_count: int | None = None
 
 
 class SOPRewriteRequest(BaseModel):
-    content_plain: str
-    instruction: str = Field(default="Improve clarity and flow while preserving meaning.")
+    content_plain: str = Field(max_length=_SOP_TEXT_MAX)
+    instruction: str = Field(
+        default="Improve clarity and flow while preserving meaning.",
+        max_length=4000,
+    )
     section: str | None = None
 
 
 class SOPGrammarRequest(BaseModel):
-    content_plain: str
+    content_plain: str = Field(max_length=_SOP_TEXT_MAX)
 
 
 class SOPTailorUniversityRequest(BaseModel):
-    content_plain: str
+    content_plain: str = Field(max_length=_SOP_TEXT_MAX)
     university_name: str
     program_name: str
     highlights: list[str] = Field(default_factory=list)
 
 
 class SOPTailorScholarshipRequest(BaseModel):
-    content_plain: str
+    content_plain: str = Field(max_length=_SOP_TEXT_MAX)
     scholarship_name: str
     provider: str | None = None
     eligibility_notes: str | None = None
 
 
 class SOPScoreRequest(BaseModel):
-    content_plain: str
+    content_plain: str = Field(max_length=_SOP_TEXT_MAX)
 
 
 class SOPCommentCreate(BaseModel):
