@@ -210,6 +210,9 @@ cd apps/api
 pytest
 ```
 
+The account deletion tests need a local Postgres server and are skipped without one. They create and drop their own
+database: `TEST_DATABASE_URL=postgresql://user:password@localhost:5432/postgres pytest`.
+
 **Frontend lint**
 
 ```bash

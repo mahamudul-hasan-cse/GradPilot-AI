@@ -14,7 +14,6 @@ from app.core.security import (
 from app.core.config import settings
 from app.models.user import User
 from app.repositories.user import UserRepository
-from app.services.document_intelligence.service import purge_document_storage_for_user
 from app.schemas.auth import TokenResponse, UserLogin, UserRegister, UserResponse
 
 
@@ -95,7 +94,3 @@ class AuthService:
 
     async def get_current_user_profile(self, user: User) -> UserResponse:
         return UserResponse.model_validate(user)
-
-    async def delete_account(self, user: User) -> None:
-        await purge_document_storage_for_user(self.user_repo.db, user.id)
-        await self.user_repo.delete(user)

@@ -169,6 +169,11 @@ class Settings(BaseSettings):
         default=60,
         alias="AUTH_PASSWORD_RESET_EXPIRE_MINUTES",
     )
+    auth_account_delete_max_attempts: int = Field(default=5, alias="AUTH_ACCOUNT_DELETE_MAX_ATTEMPTS")
+    auth_account_delete_rate_window_seconds: int = Field(
+        default=900,
+        alias="AUTH_ACCOUNT_DELETE_RATE_WINDOW_SECONDS",
+    )
     ai_advisor_daily_limit: int = Field(
         default=3,
         alias="AI_ADVISOR_DAILY_LIMIT",
